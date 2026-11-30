@@ -43,18 +43,34 @@ def update_readme(name: str, description: str) -> None:
     README_FILE.write_text(content, encoding="utf-8")
 
 
+def default_author() -> str:
+    """Resolve default author from git config, falling back to a generic label."""
+    import subprocess
+    try:
+        cp = subprocess.run(
+            ["git", "config", "user.name"], cwd=ROOT, check=False,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+        )
+        name = cp.stdout.strip()
+        if name:
+            return name
+    except OSError:
+        pass
+    return "Project Maintainers"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Bootstrap a repository initialized from this template.")
     parser.add_argument("--name", required=False, default="", help="Project name")
     parser.add_argument("--description", required=False, default="", help="Brief project description")
-    parser.add_argument("--author", required=False, default="Igor Brito", help="Author/Maintainer name")
+    parser.add_argument("--author", required=False, default="", help="Author/Maintainer name (defaults to git user.name)")
     parser.add_argument("--spdx", required=False, default="MIT", help="SPDX license identifier (e.g. MIT, Apache-2.0)")
 
     args = parser.parse_args()
 
     name = args.name.strip() or input("Nome do projeto: ").strip()
     description = args.description.strip() or input("Descrição do projeto: ").strip()
-    author = args.author.strip()
+    author = args.author.strip() or default_author()
     spdx = args.spdx.strip()
 
     if not name:

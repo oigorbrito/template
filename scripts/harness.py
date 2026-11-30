@@ -84,11 +84,17 @@ def contains_placeholder(path: Path, tokens=("TBD", "STATUS: NOT_RELEASED", "STA
     return any(t in text for t in tokens)
 
 
+SOURCE_DIRS = ("src", "app", "lib", "pkg", "cmd", "internal", "packages")
+TEST_DIRS = ("tests", "test", "spec", "__tests__")
+COLOCATED_TEST_PATTERNS = ("*_test.*", "*.test.*", "*.spec.*", "*Test.*", "*Tests.*")
+
+
 def source_files_present(root: Path = ROOT) -> bool:
-    src = root / "src"
-    if not src.exists():
-        return False
-    return any(p.is_file() and p.name != ".gitkeep" for p in src.rglob("*"))
+    for dirname in SOURCE_DIRS:
+        src = root / dirname
+        if src.exists() and any(p.is_file() and p.name != ".gitkeep" for p in src.rglob("*")):
+            return True
+    return False
 
 
 def recognized_license(root: Path = ROOT) -> bool:
@@ -96,19 +102,23 @@ def recognized_license(root: Path = ROOT) -> bool:
 
 
 def project_test_files(root: Path = ROOT) -> list[Path]:
-    tests_dir = root / "tests"
-    if not tests_dir.exists():
-        return []
-    patterns = (
-        "test_*.py", "*_test.py",
-        "*.test.ts", "*.spec.ts", "*.test.js", "*.spec.js",
-        "*Tests.cs", "*Test.cs", "*.Tests.csproj",
-        "*_test.go", "*.test.rs",
-    )
     found: list[Path] = []
-    for pat in patterns:
-        found.extend(tests_dir.rglob(pat))
-    return [p for p in found if p.name != "test_harness.py"]
+    for dirname in TEST_DIRS:
+        tests_dir = root / dirname
+        if tests_dir.exists():
+            found.extend(p for p in tests_dir.rglob("*") if p.is_file() and p.name != ".gitkeep")
+    for dirname in SOURCE_DIRS:
+        src_dir = root / dirname
+        if src_dir.exists():
+            for pat in COLOCATED_TEST_PATTERNS:
+                found.extend(p for p in src_dir.rglob(pat) if p.is_file())
+    seen: set[Path] = set()
+    result: list[Path] = []
+    for p in found:
+        if p.name != "test_harness.py" and p not in seen:
+            seen.add(p)
+            result.append(p)
+    return result
 
 
 def findings(state: dict, root: Path = ROOT) -> list[Finding]:
@@ -164,8 +174,9 @@ def findings(state: dict, root: Path = ROOT) -> list[Finding]:
 
     if level >= 3:
         testing = (root/"docs"/"TESTING.md").read_text(encoding="utf-8", errors="replace") if (root/"docs"/"TESTING.md").exists() else ""
-        f.append(Finding(PASS if "Canonical local verification" in testing else GAP,
-                         "OSPS-QA-06.02", "Test execution documentation found." if "Canonical local verification" in testing else "Document when and how tests run."))
+        has_testing_doc = any(marker in testing for marker in ("Canonical local verification", "Verificação local canônica"))
+        f.append(Finding(PASS if has_testing_doc else GAP,
+                         "OSPS-QA-06.02", "Test execution documentation found." if has_testing_doc else "Document when and how tests run."))
         f.append(Finding(UNKNOWN, "OSPS-VM-05.*", "Level 3 SCA policy/enforcement requires technology-specific configuration and hosted evidence."))
         f.append(Finding(UNKNOWN, "OSPS-VM-06.*", "Level 3 SAST policy/enforcement requires technology-specific configuration and hosted evidence."))
         if released:

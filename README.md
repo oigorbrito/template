@@ -29,7 +29,7 @@ Ou seguir os passos manuais:
 1. Substitua o nome e a finalidade do projeto abaixo.
 2. Selecione uma licença real e salve-a como `LICENSE` (consulte `LICENSE-SELECT.md`).
 3. Atualize `policy/project-state.json` somente com fatos observáveis.
-4. Implemente o projeto em `src/` e os testes em `tests/`.
+4. Implemente o projeto (por exemplo em `src/`, `app/` ou `lib/`) e os testes específicos da stack (em `tests/` ou equivalente).
 5. Configure as Regras do Repositório do GitHub / proteção de branch fora do repositório.
 6. Habilite o OpenSSF Scorecard usando `.github/workflows/scorecard.yml.example` depois de fixar cada action em um SHA de commit exato.
 

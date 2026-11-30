@@ -1,25 +1,22 @@
-.PHONY: verify test bootstrap hooks clean help
+PYTHON ?= python
+
+.PHONY: verify test bootstrap hooks help
 
 help:
 	@echo "Available commands:"
-	@echo "  make verify     - Run harness and full test suite"
-	@echo "  make test       - Alias to run tests"
+	@echo "  make verify     - Run harness and template tests"
+	@echo "  make test       - Alias to verify"
 	@echo "  make bootstrap  - Interactive repository setup"
-	@echo "  make hooks      - Install local git hooks"
-	@echo "  make clean      - Clean cache and temporary files"
+	@echo "  make hooks      - Install local git pre-push hook"
 
 verify:
-	python scripts/harness.py
-	python -m unittest discover -s tests -v
+	$(PYTHON) scripts/harness.py
+	$(PYTHON) -m unittest discover -s tests -v
 
 test: verify
 
 bootstrap:
-	python scripts/bootstrap.py
+	$(PYTHON) scripts/bootstrap.py
 
 hooks:
-	python scripts/install-hooks.py
-
-clean:
-	python -c "import pathlib, shutil; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('__pycache__')]"
-	python -c "import pathlib, shutil; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('.pytest_cache')]"
+	$(PYTHON) scripts/install-hooks.py

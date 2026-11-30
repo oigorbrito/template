@@ -48,13 +48,33 @@ class HarnessTests(unittest.TestCase):
             tmp = Path(tmpdir)
             (tmp / "tests").mkdir()
             (tmp / "tests" / "AppTests.cs").write_text("// test", encoding="utf-8")
-            (tmp / "tests" / "app.test.ts").write_text("// test", encoding="utf-8")
             (tmp / "tests" / "test_harness.py").write_text("# harness", encoding="utf-8")
+            (tmp / "spec").mkdir()
+            (tmp / "spec" / "user_spec.rb").write_text("# spec", encoding="utf-8")
+            (tmp / "src").mkdir()
+            (tmp / "src" / "app.test.ts").write_text("// colocated", encoding="utf-8")
+            (tmp / "src" / "main.ts").write_text("// source", encoding="utf-8")
             found = h.project_test_files(tmp)
             names = {p.name for p in found}
             self.assertIn("AppTests.cs", names)
+            self.assertIn("user_spec.rb", names)
             self.assertIn("app.test.ts", names)
+            self.assertNotIn("main.ts", names)
             self.assertNotIn("test_harness.py", names)
+
+    def test_agnostic_source_detection(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            self.assertFalse(h.source_files_present(tmp))
+            (tmp / "cmd").mkdir()
+            (tmp / "cmd" / "main.go").write_text("package main", encoding="utf-8")
+            self.assertTrue(h.source_files_present(tmp))
+
+    def test_level_three_testing_doc_check(self):
+        s = self.base_state()
+        s["osps_target_level"] = 3
+        fs = h.findings(s, ROOT)
+        self.assertTrue(any(x.control == "OSPS-QA-06.02" and x.status == h.PASS for x in fs))
 
 if __name__ == "__main__":
     unittest.main()

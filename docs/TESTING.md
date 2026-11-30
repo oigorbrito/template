@@ -9,7 +9,7 @@ python -m unittest discover -s tests -v
 
 ## Escopo atual dos testes
 
-O template testa apenas o próprio harness. Testes específicos do projeto devem ser adicionados à medida que a implementação surgir.
+O template testa apenas o próprio harness. Adicione os testes e comandos de verificação da sua stack (por exemplo `pytest`, `npm test`, `go test`, `dotnet test`, `cargo test`) à medida que a implementação surgir.
 
 ## Gatilho de maturidade
 
