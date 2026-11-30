@@ -1,19 +1,19 @@
-# Testes
+# Testing
 
-## Verificação local canônica
+## Canonical local verification
 
 ```bash
 python scripts/harness.py
 python -m unittest discover -s tests -v
 ```
 
-## Escopo atual dos testes
+## Current test scope
 
-O template testa apenas o próprio harness. Adicione os testes e comandos de verificação da sua stack (por exemplo `pytest`, `npm test`, `go test`, `dotnet test`, `cargo test`) à medida que a implementação surgir.
+This template tests only the harness itself. Add your stack-specific tests and verification commands (e.g., `pytest`, `npm test`, `go test`, `dotnet test`, `cargo test`) as implementation emerges.
 
-## Gatilho de maturidade
+## Maturity trigger
 
-- OSPS Level 2: testes automatizados devem ser executados pelo CI antes que uma alteração seja aceita quando o controle aplicável assim exigir.
-- OSPS Level 3: a documentação deve explicar quando/como os testes são executados, e alterações importantes devem adicionar ou atualizar testes de acordo com a política documentada.
+- OSPS Level 2: automated tests must be run by CI before a change is accepted when required by the applicable control.
+- OSPS Level 3: documentation must explain when/how tests run, and material changes must add or update tests according to documented policy.
 
-O harness não afirma que um repositório está no Level 2/3 apenas porque este arquivo existe.
+The harness does not claim that a repository is at Level 2/3 merely because this file exists.

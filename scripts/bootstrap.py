@@ -38,8 +38,11 @@ def update_readme(name: str, description: str) -> None:
     if not README_FILE.exists():
         return
     content = README_FILE.read_text(encoding="utf-8")
-    content = content.replace("**STATUS: UNDEFINED**\n\nDescreva o projeto aqui antes que a implementação seja considerada estabelecida.", description)
-    content = content.replace("# Template de Repositório Orientado por Evidências", f"# {name}")
+    content = content.replace(
+        "**STATUS: UNDEFINED**\n\nDescribe the project here before implementation is considered established.",
+        description,
+    )
+    content = content.replace("# Evidence-Driven Repository Template", f"# {name}")
     README_FILE.write_text(content, encoding="utf-8")
 
 
@@ -68,13 +71,13 @@ def main() -> int:
 
     args = parser.parse_args()
 
-    name = args.name.strip() or input("Nome do projeto: ").strip()
-    description = args.description.strip() or input("Descrição do projeto: ").strip()
+    name = args.name.strip() or input("Project name: ").strip()
+    description = args.description.strip() or input("Project description: ").strip()
     author = args.author.strip() or default_author()
     spdx = args.spdx.strip()
 
     if not name:
-        print("Erro: O nome do projeto é obrigatório.", file=sys.stderr)
+        print("Error: project name is required.", file=sys.stderr)
         return 1
 
     year = datetime.date.today().year
@@ -82,16 +85,16 @@ def main() -> int:
     # 1. License file
     if not LICENSE_FILE.exists():
         LICENSE_FILE.write_text(create_license_stub(spdx, author, year), encoding="utf-8")
-        print(f"[OK] Arquivo LICENSE criado com SPDX-License-Identifier: {spdx}")
+        print(f"[OK] LICENSE created with SPDX-License-Identifier: {spdx}")
 
     # 2. Update state & docs
     update_project_state(name, author, description)
-    print("[OK] policy/project-state.json atualizado.")
+    print("[OK] policy/project-state.json updated.")
 
     update_readme(name, description)
-    print("[OK] README.md atualizado.")
+    print("[OK] README.md updated.")
 
-    print("\nExecutando verificação do harness:")
+    print("\nRunning repository harness:")
     import subprocess
     res = subprocess.run([sys.executable, str(ROOT / "scripts" / "harness.py")])
     return res.returncode

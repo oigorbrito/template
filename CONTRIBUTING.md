@@ -1,25 +1,25 @@
-# Contribuição
+# Contributing
 
-## Processo de contribuição
+## Contribution process
 
-1. Abra ou referencie uma issue quando a alteração não for trivial.
-2. Trabalhe em uma branch em vez de fazer commit diretamente na branch primária.
-3. Mantenha as alterações delimitadas e passíveis de revisão.
-4. Adicione ou atualize testes quando o comportamento mudar.
-5. Execute localmente a verificação canônica:
+1. Open or reference an issue when a change is non-trivial.
+2. Work in a branch rather than committing directly to the primary branch.
+3. Keep changes scoped and reviewable.
+4. Add or update tests when behavior changes.
+5. Run the canonical verification locally (plus your stack's test suite):
 
 ```bash
 python scripts/harness.py
 python -m unittest discover -s tests -v
 ```
 
-6. Abra um pull request descrevendo a alteração e as evidências executadas.
-7. Não informe uma verificação como aprovada a menos que ela tenha sido executada na alteração atual.
+6. Open a pull request describing the change and the executed evidence.
+7. Do not report any check as passing unless it was executed against the current change.
 
-## Contribuições aceitáveis
+## Acceptable contributions
 
-As alterações devem preservar interfaces e invariantes documentados, evitar a introdução de binários gerados no controle de versão e manter alterações de dependências explícitas e passíveis de revisão.
+Changes must preserve documented interfaces and invariants, avoid committing generated binaries into version control, and keep dependency changes explicit and reviewable.
 
-## Política de testes
+## Testing policy
 
-No bootstrap do repositório, os testes podem ser mínimos. À medida que o projeto amadurece, o nível-alvo OSPS aplicável determina se testes automatizados em CI, a execução de testes documentada e a política de atualização de testes se tornam obrigatórios. Consulte `docs/MATURITY.md`.
+At repository bootstrap, tests may be minimal. As the project matures, the applicable OSPS target level determines whether automated CI tests, documented test execution, and a test-update policy become mandatory. See `docs/MATURITY.md`.

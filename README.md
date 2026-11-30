@@ -1,56 +1,72 @@
-# Template de Repositório Orientado por Evidências
+# Evidence-Driven Repository Template
 
-Este repositório é um **harness inicial**, não uma afirmação de maturidade ou conformidade.
+This repository is a **starter harness**, not a claim of maturity or compliance.
 
-Seu objetivo é fazer com que um novo repositório comece com:
+Its goal is to start any new repository (regardless of language or stack) with:
 
-- instruções de projeto versionadas e evidências de engenharia;
-- um comando mínimo de verificação executável;
-- estado do projeto legível por máquina;
-- gatilhos explícitos de maturidade/release;
-- relatórios com falha fechada (`PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`);
-- um caminho para controles mais fortes à medida que requisitos definidos externamente se tornem aplicáveis.
+- versioned engineering instructions and evidence rules;
+- a minimal executable verification command;
+- machine-readable project state;
+- explicit maturity/release triggers;
+- fail-closed reporting (`PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`);
+- a clear path to stronger controls as externally defined requirements become applicable.
 
-## Verificação canônica
+## Canonical verification
 
 ```bash
 python scripts/harness.py
 python -m unittest discover -s tests -v
 ```
 
-## Checklist de primeiro uso
+## First-use checklist
 
-Você pode executar o setup automático:
+Run the interactive bootstrap script:
+
 ```bash
 python scripts/bootstrap.py
 ```
 
-Ou seguir os passos manuais:
-1. Substitua o nome e a finalidade do projeto abaixo.
-2. Selecione uma licença real e salve-a como `LICENSE` (consulte `LICENSE-SELECT.md`).
-3. Atualize `policy/project-state.json` somente com fatos observáveis.
-4. Implemente o projeto (por exemplo em `src/`, `app/` ou `lib/`) e os testes específicos da stack (em `tests/` ou equivalente).
-5. Configure as Regras do Repositório do GitHub / proteção de branch fora do repositório.
-6. Habilite o OpenSSF Scorecard usando `.github/workflows/scorecard.yml.example` depois de fixar cada action em um SHA de commit exato.
+Or complete these steps manually:
+1. Replace the project name and purpose below.
+2. Choose a real license and save it as `LICENSE` (see `LICENSE-SELECT.md`).
+3. Update `policy/project-state.json` with observable facts only.
+4. Implement the project (e.g., in `src/`, `app/`, or `lib/`) and stack-specific tests (in `tests/` or equivalent).
+5. Configure GitHub Repository Rules / branch protection outside the repository.
+6. Enable OpenSSF Scorecard using `.github/workflows/scorecard.yml.example` after pinning every action to an exact commit SHA.
 
-## Finalidade do projeto
+## Project purpose
 
 **STATUS: UNDEFINED**
 
-Descreva o projeto aqui antes que a implementação seja considerada estabelecida.
+Describe the project here before implementation is considered established.
 
-## Uso básico
+## Basic usage
 
 **STATUS: NOT_RELEASED**
 
-Antes do primeiro release oficial, substitua esta seção por instruções de instalação, configuração e uso básico.
+Before the first official release, replace this section with installation, configuration, and basic usage instructions.
 
-## Relato de defeitos
+## Defect reporting
 
-Use GitHub Issues para defeitos não sensíveis. Vulnerabilidades de segurança devem seguir `SECURITY.md`.
+Use GitHub Issues for non-sensitive defects. Security vulnerabilities must follow `SECURITY.md`.
 
-## Semântica de maturidade
+## Maturity semantics
 
-`product_stage` em `policy/project-state.json` é apenas informativo. Termos como `MVP` **não** são tratados como prova de um nível de maturidade OpenSSF.
+`product_stage` in `policy/project-state.json` is informational only. Terms like `MVP` are **not** treated as proof of an OpenSSF maturity level.
 
-O alvo normativo de maturidade de segurança é `osps_target_level`, e toda promoção deve ser sustentada por evidências observáveis. Consulte `docs/MATURITY.md`.
+The normative security maturity target is `osps_target_level`, and every promotion must be backed by observable evidence. See `docs/MATURITY.md`.
+
+---
+
+<details>
+<summary>Versão resumida em Português (PT-BR)</summary>
+
+Este repositório é um **harness inicial** agnóstico de stack, não uma afirmação de maturidade ou conformidade.
+
+- **Verificação canônica:** `python scripts/harness.py` e `python -m unittest discover -s tests -v`
+- **Setup inicial:** `python scripts/bootstrap.py`
+- **Regra de evidência:** `IMPLEMENTED != EXECUTED, EXECUTED != VERIFIED` (consulte `AGENTS.md`).
+- **Estados:** `PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`.
+- **Maturidade:** `product_stage` é apenas descritivo; o alvo normativo é `osps_target_level` em `policy/project-state.json` (consulte `docs/MATURITY.md`).
+
+</details>

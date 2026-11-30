@@ -1,11 +1,11 @@
-# Gate de seleção de licença
+# License selection gate
 
-O template intencionalmente não escolhe uma licença em nome de um novo projeto.
+This template intentionally does not choose a license on behalf of a new project.
 
-Antes de considerar satisfeitos os controles legais/de licenciamento do OSPS Level 1:
+Before considering OSPS Level 1 legal/licensing controls satisfied:
 
-1. selecione a licença apropriada para o projeto;
-2. coloque o texto real da licença em `LICENSE`, `COPYING`, `LICENSE/` ou `LICENSES/`, conforme aplicável;
-3. remova este lembrete somente depois que a licença real for commitada.
+1. select the appropriate license for the project;
+2. place the actual license text in `LICENSE`, `COPYING`, `LICENSE/`, or `LICENSES/`, as applicable;
+3. remove this reminder only after the real license is committed.
 
-O harness local relata uma lacuna enquanto não existir uma localização de licença reconhecida.
+The local harness reports a gap until a recognized license location exists.

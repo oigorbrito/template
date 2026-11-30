@@ -1,24 +1,24 @@
-# Instruções para Agentes
+# Agent Instructions
 
-Estas instruções são um adaptador do repositório construído sobre controles definidos externamente. Elas **não são, por si mesmas, um requisito do OpenSSF, NIST ou DORA**.
+These instructions are a repository adapter built on externally defined controls. They are **not themselves an OpenSSF, NIST, or DORA requirement**.
 
-> **Regra Fundamental de Evidência:**
+> **Core Evidence Rule:**
 > **IMPLEMENTED != EXECUTED, EXECUTED != VERIFIED**
-> Nenhum agente deve assumir que algo funciona ou está em conformidade apenas porque o código foi escrito. A evidência observável e executável é o único critério aceito.
+> No agent should assume something works or is compliant merely because code was written. Observable, executable evidence is the only accepted criterion.
 
-Antes de alterar código ou documentação:
+Before modifying code or documentation:
 
-1. Leia `policy/project-state.json`, `docs/MATURITY.md`, `docs/ARCHITECTURE.md` e `docs/TESTING.md`.
-2. Execute `python scripts/harness.py` antes de afirmar que o repositório está pronto.
-3. Nunca converta evidência ausente, desatualizada, inacessível ou não executada em `PASS`.
-4. Use exatamente estes significados para os resultados:
-   - `PASS`: a evidência foi encontrada ou executada e satisfaz a verificação local.
-   - `GAP`: um requisito local aplicável não é satisfeito.
-   - `UNKNOWN_EXTERNAL`: o requisito depende de um estado do repositório/plataforma que este harness não consegue comprovar localmente.
-   - `NOT_APPLICABLE`: o gatilho documentado não é atualmente verdadeiro.
-5. Rótulos do produto como `prototype`, `MVP` ou `production` são apenas descritivos. Eles não promovem a maturidade OSPS.
-6. Se um release for observado (arquivo de estado ou tag Git), execute as verificações condicionadas ao release e relate cada nova lacuna aplicável.
-7. Se o número de mantenedores ou a população de usuários mudar materialmente, sinalize `MATURITY_REASSESSMENT_REQUIRED`; não promova silenciosamente o nível-alvo.
-8. Não adicione uma afirmação de segurança, release, arquitetura ou conformidade sem que a evidência de suporte seja versionada ou verificável externamente.
-9. Prefira a menor alteração que feche uma lacuna documentada. Não adicione controles apenas por aparência.
-10. Após alterações materiais no projeto, execute novamente o harness e os testes.
+1. Read `policy/project-state.json`, `docs/MATURITY.md`, `docs/ARCHITECTURE.md`, and `docs/TESTING.md`.
+2. Run `python scripts/harness.py` before claiming the repository is ready.
+3. Never convert missing, stale, inaccessible, or unexecuted evidence into `PASS`.
+4. Use these exact meanings for findings:
+   - `PASS`: evidence was found or executed and satisfies the local check.
+   - `GAP`: an applicable local requirement is not satisfied.
+   - `UNKNOWN_EXTERNAL`: the requirement depends on repository/platform state that this harness cannot prove locally.
+   - `NOT_APPLICABLE`: the documented trigger is not currently true.
+5. Product labels such as `prototype`, `MVP`, or `production` are descriptive only. They do not promote OSPS maturity.
+6. If a release is observed (state file or Git tag), run release-conditioned checks and report every newly applicable gap.
+7. If maintainer count or user population changes materially, signal `MATURITY_REASSESSMENT_REQUIRED`; never silently promote the target level.
+8. Do not add any security, release, architecture, or compliance claim without versioned or externally verifiable supporting evidence.
+9. Prefer the smallest change that closes a documented gap. Do not add controls for appearance only.
+10. After material project changes, rerun the harness and tests.

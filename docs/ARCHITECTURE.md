@@ -1,38 +1,38 @@
-# Arquitetura
+# Architecture
 
 **STATUS: PROVISIONAL**
 
-Este arquivo começa intencionalmente pequeno. Ele deve descrever a arquitetura observada, não a arquitetura prevista.
+This file starts intentionally small. It must describe the observed architecture, not the intended architecture.
 
-## Finalidade
-
-TBD.
-
-## Limite do sistema
+## Purpose
 
 TBD.
 
-## Componentes
+## System boundary
 
-Nenhum estabelecido ainda.
+TBD.
 
-## Interfaces externas
+## Components
 
-Nenhuma estabelecida ainda.
+None established yet.
 
-## Fluxo de dados
+## External interfaces
 
-Ainda não estabelecido.
+None established yet.
 
-## Limites de confiança relevantes para a segurança
+## Data flow
 
-Ainda não estabelecidos.
+Not yet established.
 
-## Invariantes
+## Security-relevant trust boundaries
 
-- A documentação não deve afirmar a existência de componentes ou controles que não existem.
-- Alterações de arquitetura que modifiquem interfaces, limites de confiança, comportamento de build/release ou topologia de dependências devem atualizar este documento.
+Not yet established.
 
-## Registro de decisões
+## Invariants
 
-Registre decisões materiais de arquitetura no controle de versão, aqui ou em arquivos ADR dedicados quando o número/a complexidade das decisões justificar isso.
+- Documentation must not claim the existence of components or controls that do not exist.
+- Architecture changes that modify interfaces, trust boundaries, build/release behavior, or dependency topology must update this document.
+
+## Decision log
+
+Record material architectural decisions in version control, here or in dedicated ADR files when the number/complexity of decisions warrants it.
