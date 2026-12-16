@@ -1,0 +1,33 @@
+# Version control & OS
+.git/
+.DS_Store
+Thumbs.db
+
+# Dependencies & lockfiles
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+uv.lock
+poetry.lock
+Pipfile.lock
+Cargo.lock
+
+# Build, coverage & minified artifacts
+dist/
+build/
+out/
+coverage/
+.coverage
+*.min.js
+*.min.css
+
+# Caches & logs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+tmp/
+temp/
