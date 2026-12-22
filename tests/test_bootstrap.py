@@ -1,5 +1,8 @@
 import importlib.util
 import json
+import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -13,6 +16,27 @@ spec.loader.exec_module(b)
 
 
 class BootstrapTests(unittest.TestCase):
+    def test_bootstrap_runs_in_clean_copy(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project = Path(tmpdir) / "new-project"
+            shutil.copytree(ROOT, project, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
+            env = os.environ.copy()
+            env["GIT_CONFIG_NOSYSTEM"] = "1"
+            env["GIT_CONFIG_GLOBAL"] = os.devnull
+            subprocess.run(["git", "init", "-q", str(project)], check=True, env=env)
+            subprocess.run(
+                [sys.executable, str(project / "scripts" / "bootstrap.py"),
+                 "--name", "sample-service", "--description", "Temporary bootstrap test.",
+                 "--author", "Test Maintainer", "--spdx", "MIT"],
+                check=True, cwd=project, env=env, capture_output=True, text=True,
+            )
+            license_text = (project / "LICENSE").read_text(encoding="utf-8")
+            state = json.loads((project / "policy" / "project-state.json").read_text(encoding="utf-8"))
+            readme = (project / "README.md").read_text(encoding="utf-8")
+            self.assertIn("SPDX-License-Identifier: MIT", license_text)
+            self.assertEqual(state["notes"], "sample-service: Temporary bootstrap test.")
+            self.assertTrue(readme.startswith("# sample-service\\n"))
+
     def test_create_license_stub_contains_spdx_and_author(self):
         stub = b.create_license_stub("MIT", "Example Maintainer", 2026)
         self.assertIn("SPDX-License-Identifier: MIT", stub)
