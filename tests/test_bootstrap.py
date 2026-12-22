@@ -35,7 +35,7 @@ class BootstrapTests(unittest.TestCase):
             readme = (project / "README.md").read_text(encoding="utf-8")
             self.assertIn("SPDX-License-Identifier: MIT", license_text)
             self.assertEqual(state["notes"], "sample-service: Temporary bootstrap test.")
-            self.assertTrue(readme.startswith("# sample-service\\n"))
+            self.assertTrue(readme.startswith("# sample-service\n"))
 
     def test_create_license_stub_contains_spdx_and_author(self):
         stub = b.create_license_stub("MIT", "Example Maintainer", 2026)
