@@ -18,6 +18,8 @@ python scripts/harness.py
 python -m unittest discover -s tests -v
 ```
 
+Both commands work on Linux and Windows. If `python` is not found, use `python3` (Linux) or `py` (Windows). `make` is optional: every target only wraps a `python` command listed in the `Makefile`.
+
 ## First-use checklist
 
 Run the interactive bootstrap script:

@@ -19,6 +19,16 @@ The checks that compare the real `README.md` and `LICENSE` with what `scripts/bo
 GITHUB_REPOSITORY=oigorbrito/template python -m unittest discover -s tests -v
 ```
 
+In Windows PowerShell:
+
+```powershell
+$env:GITHUB_REPOSITORY = "oigorbrito/template"
+python -m unittest discover -s tests -v
+Remove-Item Env:GITHUB_REPOSITORY
+```
+
+CI runs the same commands on Linux and on Windows (Windows PowerShell 5.1). macOS is not tested.
+
 ## Maturity trigger
 
 - OSPS Level 2: automated tests must be run by CI before a change is accepted when required by the applicable control.

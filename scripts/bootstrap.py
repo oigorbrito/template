@@ -54,6 +54,11 @@ SOFTWARE.
 """
 
 
+def write_text(path: Path, text: str) -> None:
+    """Write UTF-8 with LF line endings on every platform."""
+    path.write_bytes(text.encode("utf-8"))
+
+
 def create_license_stub(spdx_id: str, author: str, year: int) -> str:
     return (
         f"{LICENSE_PENDING_MARKER}\n"
@@ -81,7 +86,7 @@ def update_license(spdx_id: str, author: str, year: int) -> str:
         return ("[KEPT] LICENSE already differs from the template's; "
                 "license and author options were not applied to it.")
     text = license_text(spdx_id, author, year)
-    LICENSE_FILE.write_text(text, encoding="utf-8")
+    write_text(LICENSE_FILE, text)
     if LICENSE_PENDING_MARKER in text:
         return (f"[ACTION REQUIRED] LICENSE is a placeholder for {spdx_id}: replace it with the full text "
                 f"from https://spdx.org/licenses/{spdx_id}.html")
@@ -91,9 +96,9 @@ def update_license(spdx_id: str, author: str, year: int) -> str:
 def update_project_state(name: str, maintainer: str, description: str) -> None:
     if not STATE_FILE.exists():
         return
-    state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    state = json.loads(STATE_FILE.read_text(encoding="utf-8-sig"))
     state["notes"] = f"{name}: {description}"
-    STATE_FILE.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    write_text(STATE_FILE, json.dumps(state, indent=2) + "\n")
 
 
 def update_readme(name: str, description: str) -> None:
@@ -102,7 +107,7 @@ def update_readme(name: str, description: str) -> None:
     content = README_FILE.read_text(encoding="utf-8")
     content = content.replace(TEMPLATE_PURPOSE, description)
     content = content.replace(TEMPLATE_TITLE, f"# {name}")
-    README_FILE.write_text(content, encoding="utf-8")
+    write_text(README_FILE, content)
 
 
 def default_author() -> str:
@@ -111,7 +116,7 @@ def default_author() -> str:
     try:
         cp = subprocess.run(
             ["git", "config", "user.name"], cwd=ROOT, check=False,
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
         )
         name = cp.stdout.strip()
         if name:
@@ -122,6 +127,8 @@ def default_author() -> str:
 
 
 def main() -> int:
+    # A legacy Windows code page must not abort the run over a character it lacks.
+    sys.stdout.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description="Bootstrap a repository initialized from this template.")
     parser.add_argument("--name", required=False, default="", help="Project name")
     parser.add_argument("--description", required=False, default="", help="Brief project description")

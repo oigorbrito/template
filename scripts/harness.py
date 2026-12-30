@@ -32,7 +32,7 @@ class Finding:
 
 
 def load_state(path: Path = STATE_FILE) -> dict:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
     required = {
         "schema_version": int,
         "product_stage": str,
@@ -61,7 +61,7 @@ def git_tags(root: Path = ROOT) -> list[str]:
     try:
         cp = subprocess.run(
             ["git", "tag", "--list"], cwd=root, check=False,
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
         )
     except OSError:
         return []
@@ -214,6 +214,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--strict", action="store_true", help="return non-zero when applicable local GAPs exist")
     args = ap.parse_args(argv)
+    # A legacy Windows code page must not abort the report over a character it lacks.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     try:
         state = load_state()
     except Exception as exc:
