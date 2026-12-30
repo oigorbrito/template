@@ -39,7 +39,7 @@ if [ -z "$PY" ]; then
     echo "@NO_PYTHON@"
     exit 1
 fi
-"$PY" scripts/harness.py
+"$PY" scripts/harness.py --strict
 STATUS=$?
 if [ $STATUS -ne 0 ]; then
     echo "@FAILED@"

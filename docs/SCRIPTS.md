@@ -43,7 +43,7 @@ Código de saída: `1` se faltar o nome do projeto; nos outros casos, o código 
 
 ## install-hooks.py
 
-Instala em `.git/hooks/pre-push` um hook que roda o `harness.py` antes de cada push. Ele substitui um hook `pre-push` que já exista e não tem opções.
+Instala em `.git/hooks/pre-push` um hook que roda `harness.py --strict` antes de cada push e o impede se houver algum `GAP`. Ele não roda os testes do projeto; o CI faz isso. Para enviar mesmo assim em um caso justificado, use `git push --no-verify`. Quem instalou o hook antes desta versão precisa instalar de novo. Ele substitui um hook `pre-push` que já exista e não tem opções.
 
 ```bash
 python scripts/install-hooks.py

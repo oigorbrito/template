@@ -20,7 +20,7 @@ The harness does not invent a numeric threshold for "large number of users". Pro
 
 The harness recognizes these observable triggers:
 
-1. **First release observed** — `release.made=true` in the state file or at least one Git tag present.
+1. **First release observed** — `release.made=true` in the state file or at least one Git tag present. If the local copy may lack the tags (partial clone), the result is `UNKNOWN_EXTERNAL`.
 2. **Maintainer count changed** — used to prompt reassessment, not automatic promotion.
 3. **OSPS target level changed** — activates corresponding locally verifiable controls.
 4. **Project available to other people** — a release, or `production_deployed=true` in the state file (set it when the project becomes available online). Only then does a missing or placeholder license become a `GAP`. This is a local choice for projects used only on the owner's machine: OSPS itself expects a license in any active open source project, so add one earlier if the repository is public.

@@ -71,23 +71,34 @@ def load_state(path: Path = STATE_FILE) -> dict:
     return data
 
 
-def git_tags(root: Path = ROOT) -> list[str]:
+def git_output(root: Path, *args: str) -> str | None:
+    """Output of a Git command; None when Git is missing or the command fails."""
     try:
         cp = subprocess.run(
-            ["git", "tag", "--list"], cwd=root, check=False,
+            ["git", *args], cwd=root, check=False,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
         )
     except OSError:
-        return []
-    return [line.strip() for line in cp.stdout.splitlines() if line.strip()]
+        return None
+    return cp.stdout if cp.returncode == 0 else None
 
 
-def has_release(state: dict, root: Path = ROOT) -> tuple[bool, str]:
+def tags_may_be_missing(root: Path = ROOT) -> bool:
+    """True when the absence of tags here does not show that the project has none."""
+    shallow = git_output(root, "rev-parse", "--is-shallow-repository")
+    options = git_output(root, "config", "--get-regexp", r"^remote\..*\.tagopt$") or ""
+    return shallow is None or shallow.strip() == "true" or "--no-tags" in options
+
+
+def has_release(state: dict, root: Path = ROOT) -> tuple[bool | None, str]:
+    """Whether a release was observed; None when this copy cannot tell."""
     if state["release"].get("made") is True:
         return True, _("policy/project-state.json declares a release")
-    tags = git_tags(root)
+    tags = (git_output(root, "tag", "--list") or "").split()
     if tags:
         return True, _("Git tags observed: {}").format(', '.join(tags[:3]))
+    if tags_may_be_missing(root):
+        return None, _("This copy may lack Git tags, so a release cannot be ruled out; run: git fetch --tags --unshallow (or --tags alone in a full clone)")
     return False, _("no declared release and no Git tags observed")
 
 
@@ -395,7 +406,9 @@ def findings(state: dict, root: Path = ROOT, test_failure: str | None = None) ->
     # Local adapter: a license is demanded only once other people can get the project.
     license_required = released or state["production_deployed"]
     license_incomplete = not recognized_license(root) or license_text_pending(root)
-    if license_incomplete and not license_required:
+    if license_incomplete and released is None and not license_required:
+        license_status, license_msg = UNKNOWN, _("No complete license yet; confirm that the project has no release, which would require one.")
+    elif license_incomplete and not license_required:
         license_status, license_msg = NA, _("No complete license yet; required at the first release or when production_deployed is true.")
     elif not recognized_license(root):
         license_status, license_msg = GAP, _("Select and commit the project license in a recognized location.")
@@ -445,7 +458,7 @@ def findings(state: dict, root: Path = ROOT, test_failure: str | None = None) ->
     f.append(project_test_finding(state, root, test_failure))
 
     # Release-conditioned documentation.
-    f.append(Finding(INFO, "RELEASE-TRIGGER", release_evidence))
+    f.append(Finding(UNKNOWN if released is None else INFO, "RELEASE-TRIGGER", release_evidence))
     release_doc = root/"docs"/"RELEASE.md"
     readme = root/"README.md"
     if released:
@@ -459,9 +472,11 @@ def findings(state: dict, root: Path = ROOT, test_failure: str | None = None) ->
         f.append(Finding(UNKNOWN, "OSPS-LE-02.02", _("Confirm that released assets use an OSI or FSF approved license.")))
         f.append(Finding(UNKNOWN, "OSPS-BR-03.02", _("Confirm that releases are distributed only over authenticated channels.")))
     else:
+        # Without the tags, "not applicable" would hide a release that this copy cannot see.
+        status = UNKNOWN if released is None else NA
         for control in ("OSPS-DO-01.01", "OSPS-DO-02.01", "OSPS-LE-02.02", "OSPS-LE-03.02", "OSPS-BR-03.02"):
-            f.append(Finding(NA, control, _("Applies when the project has made a release.")))
-        f.append(Finding(NA, "RELEASE-DOC-ADAPTER", _("Release-conditioned documentation not activated.")))
+            f.append(Finding(status, control, _("Applies when the project has made a release.")))
+        f.append(Finding(status, "RELEASE-DOC-ADAPTER", _("Applies when the project has made a release.")))
 
     # Level 2/3 local checks.
     if level >= 2:
@@ -482,7 +497,7 @@ def findings(state: dict, root: Path = ROOT, test_failure: str | None = None) ->
         if released:
             f.append(Finding(UNKNOWN, "OSPS-QA-02.02", _("For compiled released assets, verify that an SBOM is produced and delivered.")))
         else:
-            f.append(Finding(NA, "OSPS-QA-02.02", _("SBOM release condition not activated.")))
+            f.append(Finding(UNKNOWN if released is None else NA, "OSPS-QA-02.02", _("SBOM release condition not activated.")))
     else:
         f.append(Finding(NA, "OSPS-QA-06.02", _("Control applies to OSPS Level 3.")))
 

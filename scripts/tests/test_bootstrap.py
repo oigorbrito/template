@@ -207,6 +207,12 @@ class BootstrapTests(unittest.TestCase):
             self.assertEqual(pushed.returncode, 0, pushed.stdout + pushed.stderr)
             self.assertIn("LOCAL_GAPS=0", pushed.stdout + pushed.stderr)
 
+            (project / "CONTRIBUTING.md").rename(project / "moved.txt")
+            blocked = git("push", str(remote), "HEAD:refs/heads/gap")
+            self.assertNotEqual(blocked.returncode, 0)
+            self.assertIn("LOCAL_GAPS=1", blocked.stdout + blocked.stderr)
+            (project / "moved.txt").rename(project / "CONTRIBUTING.md")
+
             (project / "policy" / "project-state.json").write_text("{}", encoding="utf-8")
             blocked = git("push", str(remote), "HEAD:refs/heads/other")
             self.assertNotEqual(blocked.returncode, 0)

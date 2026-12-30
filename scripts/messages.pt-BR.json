@@ -1,6 +1,8 @@
 {
   "(non-normative)": "(não normativo)",
   "no declared release and no Git tags observed": "nenhuma versão declarada e nenhuma tag do Git encontrada",
+  "This copy may lack Git tags, so a release cannot be ruled out; run: git fetch --tags --unshallow (or --tags alone in a full clone)": "Esta cópia pode estar sem as tags do Git, então não dá para descartar um lançamento; rode: git fetch --tags --unshallow (ou só --tags em um clone completo)",
+  "No complete license yet; confirm that the project has no release, which would require one.": "Ainda não há licença completa; confirme que o projeto não tem lançamento, porque isso exigiria uma.",
   "No secret-bearing files found and a workflow mentions a secret scanner; confirm in GitHub Actions that the scan ran and passed.": "Nenhum arquivo que costuma guardar segredos foi encontrado e um workflow cita um buscador de segredos; confirme no GitHub Actions que a busca rodou e passou.",
   "SECURITY.md names no e-mail address or reporting link.": "SECURITY.md não informa e-mail nem link para relatar vulnerabilidades.",
   "osps_target_level must be 1, 2, or 3": "osps_target_level deve ser 1, 2 ou 3",
@@ -72,7 +74,6 @@
   "Confirm that released assets use an OSI or FSF approved license.": "Confirme que os arquivos lançados usam uma licença aprovada pela OSI ou pela FSF.",
   "Confirm that releases are distributed only over authenticated channels.": "Confirme que os lançamentos são distribuídos só por canais autenticados.",
   "Applies when the project has made a release.": "Vale quando o projeto já tiver um lançamento.",
-  "Release-conditioned documentation not activated.": "A documentação de lançamento ainda não é exigida.",
   "A verification workflow exists; confirm in GitHub Actions that it runs the project tests and passes before a change is accepted.": "Existe um workflow de verificação; confirme no GitHub Actions que ele roda os testes do projeto e passa antes de uma mudança ser aceita.",
   "Level 2 target requires an automated test suite in CI before acceptance.": "O nível 2 exige testes automatizados no CI antes de aceitar uma alteração.",
   "Local adapter activates this check at OSPS target Level 2+.": "Esta verificação vale a partir do nível 2 da OSPS.",

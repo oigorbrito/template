@@ -8,7 +8,7 @@ Its goal is to start any new repository (regardless of language or stack) with:
 - a minimal executable verification command;
 - machine-readable project state;
 - explicit maturity/release triggers;
-- fail-closed reporting (`PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`);
+- reporting that never treats missing evidence as approval (`PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`);
 - a clear path to stronger controls as externally defined requirements become applicable.
 
 <!-- template-only -->

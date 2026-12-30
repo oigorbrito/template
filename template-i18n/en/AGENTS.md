@@ -38,5 +38,5 @@ Before modifying code or documentation:
 - `src/` — project implementation; `tests/` — project test suites (any language), run by the commands declared in `verify_commands` in `policy/project-state.json`
 - `scripts/` — `harness.py`, `bootstrap.py`, `install-hooks.py`, `language.py` (script messages are translated in `messages.pt-BR.json`); `scripts/tests/` — tests of the template itself
 - `policy/` — `project-state.json`; `docs/` — `MATURITY.md`, `ARCHITECTURE.md`, `TESTING.md`, `SCRIPTS.md` (script options and exit codes)
-- `.agents/skills/` — workspace agent skills
+- `.agents/skills/` — workspace agent skills; `.claude/skills/` only points to them, because Claude Code does not read the other folder. When you create a skill or change its name or description, update both
 - Canonical verification: `make verify` (or `python scripts/harness.py --run-tests` and `python -m unittest discover -s scripts/tests -v`)

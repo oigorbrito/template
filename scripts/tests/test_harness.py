@@ -62,6 +62,31 @@ class HarnessTests(unittest.TestCase):
             path.write_bytes(content if isinstance(content, bytes) else content.encode("utf-8"))
         return Path(tmpdir)
 
+    def test_missing_tags_never_look_like_no_release(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            origin, copies = Path(tmpdir) / "origin", Path(tmpdir)
+            origin.mkdir()
+
+            def git(*args):
+                subprocess.run(["git", "-c", "user.name=T", "-c", "user.email=t@example.invalid", *args],
+                               cwd=origin, check=True, capture_output=True)
+
+            git("init", "-q")
+            git("commit", "-qm", "init", "--allow-empty")
+            self.assertEqual(self.status(origin, "OSPS-DO-01.01"), h.NA)
+            git("commit", "-qm", "second", "--allow-empty")
+            git("tag", "v1.0.0", "HEAD~1")
+            cases = (("full", [], h.GAP, h.INFO), ("shallow", ["--depth", "1"], h.UNKNOWN, h.UNKNOWN),
+                     ("no-tags", ["--no-tags"], h.UNKNOWN, h.UNKNOWN))
+            for name, options, usage, trigger in cases:
+                with self.subTest(clone=name):
+                    git("clone", "-q", *options, origin.as_uri(), str(copies / name))
+                    self.assertEqual(self.status(copies / name, "OSPS-DO-01.01"), usage)
+                    self.assertEqual(self.status(copies / name, "OSPS-LE-03.01"), usage)
+                    self.assertEqual(self.status(copies / name, "RELEASE-TRIGGER"), trigger)
+            (copies / "no-git").mkdir()
+            self.assertEqual(self.status(copies / "no-git", "OSPS-DO-01.01"), h.UNKNOWN)
+
     def test_every_level_one_requirement_is_reported_once(self):
         self.assertEqual(len(h.LEVEL_1_REQUIREMENTS), 24)
         with tempfile.TemporaryDirectory() as empty:

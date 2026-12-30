@@ -50,6 +50,15 @@ Used for: template repository mechanics and recognized locations for Copilot/age
 
 Also used for: private vulnerability reporting and Dependabot configuration.
 
+## Agent tools
+
+- https://code.claude.com/docs/en/permissions
+- https://code.claude.com/docs/en/skills
+- https://learn.chatgpt.com/docs/build-skills
+- https://geminicli.com/docs/cli/skills/
+
+Used for: where each tool looks for skills and how to keep Claude Code from reading secrets. Codex and Gemini CLI read `.agents/skills/`; Claude Code reads `.claude/skills/` and ignores a `.claudeignore` file. `.claude/settings.json` blocks only files that usually hold secrets: blocking folders such as `build/` would also prevent editing code in a folder with that name. The block applies to Claude Code's file tools and is not a barrier against every program.
+
 ## Gitleaks
 
 - https://github.com/gitleaks/gitleaks
