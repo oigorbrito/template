@@ -1,50 +1,50 @@
-name: "Bug Report"
-description: "Report a defect with observable, reproducible evidence."
+name: "Relato de defeito"
+description: "Relate um defeito com evidência observável e reproduzível."
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        **Evidence Rule:** *IMPLEMENTED != EXECUTED, EXECUTED != VERIFIED*.
-        Describe the defect with concrete evidence (logs, commands run, terminal output).
+        **Regra de evidência:** *IMPLEMENTED != EXECUTED, EXECUTED != VERIFIED*.
+        Descreva o defeito com evidência concreta (logs, comandos executados, saída do terminal).
   - type: textarea
     id: description
     attributes:
-      label: "Problem Description"
-      description: "A clear and concise explanation of the unexpected behavior."
+      label: "Descrição do problema"
+      description: "Uma explicação clara e curta do comportamento inesperado."
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: "Steps to Reproduce"
-      description: "Exact steps, commands, or calls executed."
+      label: "Passos para reproduzir"
+      description: "Passos, comandos ou chamadas exatos que foram executados."
       placeholder: |
-        1. Run command '...'
-        2. Send payload '...'
-        3. Observe error '...'
+        1. Rodar o comando '...'
+        2. Enviar os dados '...'
+        3. Observar o erro '...'
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: "Observed Evidence (Logs / Output)"
-      description: "Paste terminal logs, stack traces, or harness output."
+      label: "Evidência observada (logs / saída)"
+      description: "Cole logs do terminal, stack traces ou a saída do verificador."
       render: shell
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: "Expected Behavior"
-      description: "What should have happened according to specifications."
+      label: "Comportamento esperado"
+      description: "O que deveria ter acontecido segundo a especificação."
     validations:
       required: true
   - type: input
     id: environment
     attributes:
-      label: "Environment & Versions"
-      description: "OS, runtime version, branch, or commit SHA."
-      placeholder: "Linux/Windows, runtime version, commit abc1234"
+      label: "Ambiente e versões"
+      description: "Sistema operacional, versão do runtime, branch ou SHA do commit."
+      placeholder: "Linux/Windows, versão do runtime, commit abc1234"
     validations:
       required: false

@@ -1,37 +1,37 @@
-# Release Readiness
+# Preparação para lançamento
 
 **STATUS: NOT_APPLICABLE_UNTIL_FIRST_RELEASE**
 
-When an official first release exists, replace the placeholders below with project-specific evidence.
+Quando houver um primeiro lançamento oficial, troque os textos provisórios abaixo por evidência do projeto.
 
-## Basic user guidance
-
-TBD.
-
-## Defect reporting
-
-TBD; may reference README/Issues for non-sensitive defects.
-
-## Changelog
-
-TBD; each official release must contain a descriptive changelog when required by the applicable OSPS level.
-
-## Support scope and duration
+## Orientação básica para usuários
 
 TBD.
 
-## Security update scope and duration
+## Relato de defeitos
 
-TBD when applicable.
+TBD; pode apontar para o README ou para as Issues no caso de defeitos que não envolvem segurança.
 
-## Dependency selection and tracking
+## Registro de alterações
 
-TBD when applicable.
+TBD; cada lançamento oficial deve ter um registro descritivo de alterações quando o nível OSPS aplicável exigir.
 
-## Release integrity/authenticity verification
+## Escopo e duração do suporte
 
-TBD when applicable.
+TBD.
+
+## Escopo e duração das atualizações de segurança
+
+TBD quando aplicável.
+
+## Escolha e acompanhamento de dependências
+
+TBD quando aplicável.
+
+## Verificação de integridade e autenticidade do lançamento
+
+TBD quando aplicável.
 
 ## SBOM
 
-TBD when applicable to the target maturity and released compiled artifacts.
+TBD quando aplicável à maturidade alvo e aos arquivos compilados lançados.

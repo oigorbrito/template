@@ -1,25 +1,25 @@
-# Contributing
+# Como contribuir
 
-## Contribution process
+## Processo de contribuição
 
-1. Open or reference an issue when a change is non-trivial.
-2. Work in a branch rather than committing directly to the primary branch.
-3. Keep changes scoped and reviewable.
-4. Add or update tests when behavior changes.
-5. Run the canonical verification locally (plus your stack's test suite):
+1. Abra ou cite uma issue quando a mudança não for trivial.
+2. Trabalhe em uma branch, em vez de fazer commit direto na branch principal.
+3. Mantenha as mudanças com escopo definido e fáceis de revisar.
+4. Adicione ou atualize testes quando o comportamento mudar.
+5. Rode a verificação canônica localmente (além dos testes da sua stack):
 
 ```bash
 python scripts/harness.py
 python -m unittest discover -s scripts/tests -v
 ```
 
-6. Open a pull request describing the change and the executed evidence.
-7. Do not report any check as passing unless it was executed against the current change.
+6. Abra um pull request que descreva a mudança e a evidência executada.
+7. Não informe nenhuma verificação como aprovada se ela não foi executada na mudança atual.
 
-## Acceptable contributions
+## Contribuições aceitáveis
 
-Changes must preserve documented interfaces and invariants, avoid committing generated binaries into version control, and keep dependency changes explicit and reviewable.
+As mudanças devem preservar interfaces e invariantes documentadas, evitar binários gerados no controle de versão e manter as mudanças de dependências explícitas e fáceis de revisar.
 
-## Testing policy
+## Política de testes
 
-At repository bootstrap, tests may be minimal. As the project matures, the applicable OSPS target level determines whether automated CI tests, documented test execution, and a test-update policy become mandatory. See `docs/MATURITY.md`.
+No início do repositório, os testes podem ser mínimos. Conforme o projeto amadurece, o nível alvo da OSPS determina se testes automatizados no CI, execução de testes documentada e uma política de atualização de testes passam a ser obrigatórios. Veja `docs/MATURITY.md`.

@@ -1,27 +1,27 @@
-# External Sources
+# Fontes externas
 
-This template intentionally separates **source requirements** from **repository adapters**.
+Este template separa de propósito os **requisitos das fontes** dos **adaptadores do repositório**.
 
 ## OpenSSF OSPS Baseline
 
-- Baseline currently used by this template: v2026.08.28
+- Baseline usada hoje por este template: v2026.08.28
 - https://baseline.openssf.org/versions/2026-08-28
 - https://baseline.openssf.org/
 
-Used for: maturity levels; contribution guidance; license location; dependency transparency; automated testing; release-conditioned documentation; SBOM/SCA/SAST controls; and level distinctions.
+Usada para: níveis de maturidade; orientação de contribuição; local da licença; transparência de dependências; testes automatizados; documentação condicionada a lançamento; controles de SBOM/SCA/SAST; e diferenças entre os níveis.
 
 ## OpenSSF Scorecard
 
 - https://github.com/ossf/scorecard
 - https://github.com/ossf/scorecard-action
 
-Used for: recurring automated evaluation of repository security health. The provided workflow is an example and must be pinned/configured before being enabled.
+Usado para: avaliação automática e recorrente da saúde de segurança do repositório. O workflow fornecido é um exemplo e precisa ser fixado e configurado antes de ser ativado.
 
 ## NIST SSDF
 
 - https://csrc.nist.gov/projects/ssdf
 
-Used for: secure software development practices organized around preparing the organization, protecting software, producing well-secured software, and responding to vulnerabilities. This template does not claim NIST compliance.
+Usado para: práticas de desenvolvimento seguro organizadas em preparar a organização, proteger o software, produzir software bem protegido e responder a vulnerabilidades. Este template não afirma conformidade com o NIST.
 
 ## DORA
 
@@ -29,44 +29,45 @@ Used for: secure software development practices organized around preparing the o
 - https://dora.dev/capabilities/continuous-integration/
 - https://dora.dev/capabilities/continuous-delivery/
 
-Used for: empirical support for comprehensive version control, automated build/test feedback, CI, continuous testing, and versioning of automation/configuration/AI artifacts.
+Usada para: base empírica para controle de versão abrangente, feedback automatizado de build e testes, CI, testes contínuos e versionamento de automações, configurações e artefatos de IA.
 
 ## GitHub
 
 - https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository
 - https://docs.github.com/en/copilot/reference/custom-instructions-support
 
-Used for: template repository mechanics and recognized locations for Copilot/agent instructions.
+Usado para: funcionamento de repositórios template e locais reconhecidos para instruções do Copilot e de agentes.
 
 - https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository
 - https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
 
-Also used for: private vulnerability reporting and Dependabot configuration.
+Usado também para: relato privado de vulnerabilidades e configuração do Dependabot.
 
 ## Gitleaks
 
 - https://github.com/gitleaks/gitleaks
 
-Used for: secret scanning in CI. Betterleaks, announced by the Gitleaks author as its successor, was compared on 2026-12-30: both found the same number of planted secrets (5), but Betterleaks also reported an example password in this template's history. It accepts Gitleaks configuration files, so switching later is inexpensive.
+Usado para: busca de segredos no CI. O Betterleaks, anunciado pelo autor do Gitleaks como sucessor, foi comparado em 2026-12-30: os dois encontraram o mesmo número de segredos plantados (5), mas o Betterleaks também apontou uma senha de exemplo no histórico deste template. Ele aceita arquivos de configuração do Gitleaks, então trocar depois custa pouco.
 
-## Duplicated code
+## Código duplicado
 
-- https://arxiv.org/pdf/1701.05472 (Juergens et al., "Do Code Clones Matter?", ICSE 2009): in five systems, about half of the clone groups were inconsistent, and about 15% of the inconsistent groups contained a confirmed fault.
-- https://doi.org/10.1007/s10664-008-9076-6 (Kapser and Godfrey, 2008): duplication can be a reasonable or beneficial design option.
+- https://arxiv.org/pdf/1701.05472 (Juergens et al., "Do Code Clones Matter?", ICSE 2009): em cinco sistemas, cerca de metade dos grupos de clones era inconsistente, e cerca de 15% dos grupos inconsistentes continham uma falha confirmada.
+- https://doi.org/10.1007/s10664-008-9076-6 (Kapser e Godfrey, 2008): a duplicação pode ser uma opção de projeto razoável ou benéfica.
 - https://github.com/kucherenko/jscpd
 
-Used for: reporting duplicated code without blocking a merge.
+Usado para: informar código duplicado sem bloquear um merge.
 
-## Repository-specific adapters (not external requirements)
+## Adaptadores deste repositório (não são requisitos externos)
 
-The following are implementation choices made solely to operationalize the external material:
+Os itens abaixo são escolhas de implementação feitas só para colocar em prática o material externo:
 
 - `policy/project-state.json`
 - `scripts/harness.py`
-- result labels `PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`
+- rótulos de resultado `PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`
 - `MATURITY_REASSESSMENT_REQUIRED`
-- demanding a license only at the first release or when `production_deployed` is true
-- using `AGENTS.md` to instruct agents to run the harness
-- the custom `evidence-reviewer` agent profile
+- exigir licença só no primeiro lançamento ou quando `production_deployed` for true
+- usar `AGENTS.md` para instruir agentes a rodar o verificador
+- português como idioma principal e inglês como opção
+- o perfil de agente `evidence-reviewer`
 
-These adapters must not be cited as if OpenSSF, NIST, DORA, or GitHub dictated their exact names or formats.
+Esses adaptadores não podem ser citados como se a OpenSSF, o NIST, a DORA ou o GitHub tivessem ditado seus nomes ou formatos exatos.

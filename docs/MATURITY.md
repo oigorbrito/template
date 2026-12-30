@@ -1,57 +1,57 @@
-# Maturity and Applicability Model
+# Modelo de maturidade e aplicabilidade
 
-## Normative baseline
+## Baseline normativa
 
-This repository uses **OpenSSF OSPS Baseline v2026.08.28** as the normative maturity reference for this starter harness.
+Este repositório usa a **OpenSSF OSPS Baseline v2026.08.28** como referência normativa de maturidade.
 
-OSPS defines:
+A OSPS define:
 
-- Level 1: any code or non-code project with any number of maintainers/users.
-- Level 2: code project with at least two maintainers and a small number of consistent users.
-- Level 3: code project with a large number of consistent users.
+- Nível 1: qualquer projeto, com ou sem código, com qualquer número de mantenedores ou usuários.
+- Nível 2: projeto de código com pelo menos dois mantenedores e um número pequeno de usuários constantes.
+- Nível 3: projeto de código com um número grande de usuários constantes.
 
-The harness does not invent a numeric threshold for "large number of users". Promotion therefore requires explicit human evidence in `policy/project-state.json`.
+O verificador não inventa um limite numérico para "número grande de usuários". Por isso, a promoção exige evidência humana explícita em `policy/project-state.json`.
 
-## Product stage is non-normative
+## O estágio do produto não é normativo
 
-`exploration`, `prototype`, `MVP`, `mature-MVP`, and `production` may be useful product labels, but they are not OSPS maturity levels. They never satisfy an OSPS control on their own.
+`exploration`, `prototype`, `MVP`, `mature-MVP` e `production` podem ser rótulos úteis de produto, mas não são níveis de maturidade OSPS. Sozinhos, eles nunca atendem a um controle da OSPS.
 
-## Observable triggers
+## Gatilhos observáveis
 
-The harness recognizes these observable triggers:
+O verificador reconhece estes gatilhos observáveis:
 
-1. **First release observed** — `release.made=true` in the state file or at least one Git tag present.
-2. **Maintainer count changed** — used to prompt reassessment, not automatic promotion.
-3. **OSPS target level changed** — activates corresponding locally verifiable controls.
-4. **Project available to other people** — a release, or `production_deployed=true` in the state file (set it when the project becomes available online). Only then does a missing or placeholder license become a `GAP`. This is a local choice for projects used only on the owner's machine: OSPS itself expects a license in any active open source project, so add one earlier if the repository is public.
-5. **Project implementation present** — project-specific tests must no longer remain empty.
+1. **Primeiro lançamento observado** — `release.made=true` no arquivo de estado ou pelo menos uma tag no Git.
+2. **Número de mantenedores mudou** — usado para sugerir reavaliação, não promoção automática.
+3. **Nível alvo da OSPS mudou** — ativa os controles correspondentes que podem ser verificados localmente.
+4. **Projeto disponível para outras pessoas** — um lançamento, ou `production_deployed=true` no arquivo de estado (use quando o projeto ficar disponível online). Só então uma licença ausente ou provisória vira `GAP`. Esta é uma escolha local para projetos usados só na máquina de quem os criou: a própria OSPS espera uma licença em qualquer projeto de código aberto ativo, então adicione uma antes disso se o repositório for público.
+5. **Implementação do projeto presente** — os testes próprios do projeto não podem mais ficar vazios.
 
-## State transition rule
+## Regra de transição de estado
 
-A transition never means "all requirements pass". It means **new requirements may become applicable**.
+Uma transição nunca significa "todos os requisitos foram atendidos". Ela significa que **novos requisitos podem passar a valer**.
 
-Example:
+Exemplo:
 
 ```text
-first release observed
+primeiro lançamento observado
         ↓
-release-conditioned controls become applicable
+controles condicionados a lançamento passam a valer
         ↓
-harness checks available local evidence
+o verificador confere a evidência local disponível
         ↓
 PASS / GAP / UNKNOWN_EXTERNAL
 ```
 
-## External checks
+## Verificações externas
 
-Some requirements cannot be proven from files alone, including MFA, repository rule enforcement, branch deletion protection, collaborator permissions, and some hosted CI/security settings. The harness must report these as `UNKNOWN_EXTERNAL` unless queried via an authoritative platform API.
+Alguns requisitos não podem ser provados só com arquivos, como MFA, aplicação das regras do repositório, proteção contra exclusão de branch, permissões de colaboradores e algumas configurações de CI e segurança da plataforma. O verificador deve informá-los como `UNKNOWN_EXTERNAL`, a menos que sejam consultados por uma API oficial da plataforma.
 
-## Level 1 coverage
+## Cobertura do nível 1
 
-The harness reports every one of the 24 Level 1 requirements of OSPS Baseline v2026.08.28, whichever target level is set. A requirement it cannot check appears as `UNKNOWN_EXTERNAL` and is counted in `NOT_VERIFIED_LOCALLY`. `LOCAL_GAPS=0` therefore means that no local check failed, not that the project meets Level 1.
+O verificador informa cada um dos 24 requisitos de nível 1 da OSPS Baseline v2026.08.28, qualquer que seja o nível alvo. Um requisito que ele não consegue verificar aparece como `UNKNOWN_EXTERNAL` e é contado em `NOT_VERIFIED_LOCALLY`. Portanto, `LOCAL_GAPS=0` significa que nenhuma verificação local falhou, não que o projeto atende ao nível 1.
 
-Several local checks are heuristics (workflow script injection, privileged triggers, secret-bearing file names, compiled files, license wording). Their `PASS` means that no known problem pattern was found. Levels 2 and 3 are only partly covered.
+Várias verificações locais são heurísticas (injeção em scripts de workflow, gatilhos com privilégios, nomes de arquivos que guardam segredos, arquivos compilados, texto da licença). O `PASS` delas significa que nenhum padrão conhecido de problema foi encontrado. Os níveis 2 e 3 são cobertos só em parte.
 
-## Reassessment rule
+## Regra de reavaliação
 
-When project facts no longer fit the recorded target maturity, report `MATURITY_REASSESSMENT_REQUIRED`. Never silently promote or demote maturity.
+Quando os fatos do projeto não corresponderem mais à maturidade alvo registrada, informe `MATURITY_REASSESSMENT_REQUIRED`. Nunca promova nem rebaixe a maturidade em silêncio.

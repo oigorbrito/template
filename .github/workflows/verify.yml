@@ -29,6 +29,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Run repository harness
         run: python scripts/harness.py
+        env:
+          PYTHONIOENCODING: utf-8 # GitHub reads the log as UTF-8; Windows does not default to it.
       - name: Run harness tests
         run: python -m unittest discover -s scripts/tests -v
 

@@ -1,25 +1,25 @@
-# Testing
+# Testes
 
-## Canonical local verification
+## Verificação local canônica
 
 ```bash
 python scripts/harness.py
 python -m unittest discover -s scripts/tests -v
 ```
 
-## Current test scope
+## Escopo atual dos testes
 
-The template's own tests are in `scripts/tests/` and need only Python. `tests/` is reserved for the project, in any language, so a missing project dependency cannot break the template checks. Add your stack-specific tests and verification commands (e.g., `pytest`, `npm test`, `go test`, `dotnet test`, `cargo test`) as implementation emerges.
+Os testes do próprio template ficam em `scripts/tests/` e só precisam do Python. A pasta `tests/` é reservada para o projeto, em qualquer linguagem, para que uma dependência ausente do projeto não quebre as verificações do template. Adicione os testes e comandos de verificação da sua stack (por exemplo, `pytest`, `npm test`, `go test`, `dotnet test`, `cargo test`) conforme a implementação surgir.
 
-`scripts/tests/test_bootstrap.py` also bootstraps a fresh copy of the repository and runs the harness and the template tests inside it, so a new project cannot start with a failing suite unnoticed.
+`scripts/tests/test_bootstrap.py` também configura uma cópia nova do repositório e roda nela o verificador e os testes do template, para que um projeto novo não comece com testes falhando sem ninguém perceber.
 
-The checks that compare the real `README.md` and `LICENSE` with what `scripts/bootstrap.py` expects apply only to the template itself. They run in its CI; to run them locally:
+As verificações que comparam `README.md`, `LICENSE` e as traduções reais com o que `scripts/bootstrap.py` espera só valem para o próprio template. Elas rodam no CI dele; para rodar localmente:
 
 ```bash
 GITHUB_REPOSITORY=oigorbrito/template python -m unittest discover -s scripts/tests -v
 ```
 
-In Windows PowerShell:
+No Windows PowerShell:
 
 ```powershell
 $env:GITHUB_REPOSITORY = "oigorbrito/template"
@@ -27,32 +27,32 @@ python -m unittest discover -s scripts/tests -v
 Remove-Item Env:GITHUB_REPOSITORY
 ```
 
-CI runs the same commands on Linux and on Windows (Windows PowerShell 5.1). macOS is not tested.
+O CI roda os mesmos comandos no Linux e no Windows (Windows PowerShell 5.1). O macOS não é testado.
 
-## Secret scanning
+## Busca de segredos
 
-The `secrets` job in `.github/workflows/verify.yml` scans the whole Git history with gitleaks and must pass before a merge. It runs after the push, so it detects a secret but does not stop it from reaching GitHub; *Push protection* in the repository settings does that for the secret types GitHub recognizes. Revoke any secret that was pushed: deleting it from the files is not enough.
+O job `secrets` em `.github/workflows/verify.yml` examina todo o histórico do Git com o gitleaks e precisa passar antes de um merge. Ele roda depois do push, então detecta um segredo, mas não impede que ele chegue ao GitHub; a *Push protection*, nas configurações do repositório, faz isso para os tipos de segredo que o GitHub reconhece. Revogue qualquer segredo que tenha sido enviado: apagá-lo dos arquivos não basta.
 
-To run the same scan locally (requires Go):
+Para rodar a mesma busca localmente (requer Go):
 
 ```bash
 go install github.com/zricethezav/gitleaks/v8@v8.30.1
 gitleaks git --redact --verbose .
 ```
 
-For a confirmed false positive, add the reported fingerprint to a `.gitleaksignore` file. Dependabot updates the pinned GitHub Actions but not the gitleaks and jscpd versions, which are updated by hand in the workflow and here.
+Para um falso positivo confirmado, adicione a impressão digital (fingerprint) informada a um arquivo `.gitleaksignore`. O Dependabot atualiza as GitHub Actions fixadas, mas não as versões do gitleaks e do jscpd, que são atualizadas à mão no workflow e aqui.
 
-## Duplicated code
+## Código duplicado
 
-The `duplication` job runs jscpd and writes the result to the job summary. It recognizes many languages, skips files it does not know, and never blocks a merge: studies found both faults caused by inconsistent copies and cases where duplication is a reasonable choice (see `docs/SOURCES.md`), so no percentage is a defensible universal limit. To run it locally (requires Node.js):
+O job `duplication` roda o jscpd e grava o resultado no resumo do job. Ele reconhece muitas linguagens, ignora arquivos que não conhece e nunca bloqueia um merge: estudos encontraram tanto falhas causadas por cópias inconsistentes quanto casos em que a duplicação é uma escolha razoável (veja `docs/SOURCES.md`), então nenhum percentual é um limite universal defensável. Para rodar localmente (requer Node.js):
 
 ```bash
 npx jscpd@5.4.4 . --ignore "**/*.md"
 ```
 
-## Maturity trigger
+## Gatilho de maturidade
 
-- OSPS Level 2: automated tests must be run by CI before a change is accepted when required by the applicable control.
-- OSPS Level 3: documentation must explain when/how tests run, and material changes must add or update tests according to documented policy.
+- OSPS nível 2: os testes automatizados devem rodar no CI antes de uma mudança ser aceita, quando o controle aplicável exigir.
+- OSPS nível 3: a documentação deve explicar quando e como os testes rodam, e mudanças relevantes devem adicionar ou atualizar testes conforme a política documentada.
 
-The harness does not claim that a repository is at Level 2/3 merely because this file exists.
+O verificador não afirma que um repositório está no nível 2 ou 3 só porque este arquivo existe.

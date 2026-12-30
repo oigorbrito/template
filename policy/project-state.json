@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "language": "pt-BR",
   "product_stage": "exploration",
   "osps_baseline_version": "2026.08.28",
   "osps_target_level": 1,
@@ -12,6 +13,6 @@
     "evidence": null
   },
   "production_deployed": false,
-  "notes": "Record observable facts only. Product stage does not determine OSPS maturity.",
+  "notes": "Registre somente fatos observáveis. O estágio do produto não determina a maturidade OSPS.",
   "enforce_local_gaps": false
 }
