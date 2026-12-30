@@ -87,6 +87,7 @@ def contains_placeholder(path: Path, tokens=("TBD", "STATUS: NOT_RELEASED", "STA
 SOURCE_DIRS = ("src", "app", "lib", "pkg", "cmd", "internal", "packages")
 TEST_DIRS = ("tests", "test", "spec", "__tests__")
 COLOCATED_TEST_PATTERNS = ("*_test.*", "*.test.*", "*.spec.*", "*Test.*", "*Tests.*")
+HARNESS_TEST_FILES = frozenset({"test_agent_harness_config.py", "test_bootstrap.py", "test_harness.py"})
 
 
 def source_files_present(root: Path = ROOT) -> bool:
@@ -106,7 +107,7 @@ def project_test_files(root: Path = ROOT) -> list[Path]:
     for dirname in TEST_DIRS:
         tests_dir = root / dirname
         if tests_dir.exists():
-            found.extend(p for p in tests_dir.rglob("*") if p.is_file() and p.name != ".gitkeep")
+            found.extend(p for p in tests_dir.rglob("*") if p.is_file() and p.name != ".gitkeep" and p.name not in HARNESS_TEST_FILES)
     for dirname in SOURCE_DIRS:
         src_dir = root / dirname
         if src_dir.exists():
@@ -115,7 +116,7 @@ def project_test_files(root: Path = ROOT) -> list[Path]:
     seen: set[Path] = set()
     result: list[Path] = []
     for p in found:
-        if p.name != "test_harness.py" and p not in seen:
+        if p.name not in HARNESS_TEST_FILES and p not in seen:
             seen.add(p)
             result.append(p)
     return result

@@ -62,6 +62,33 @@ class HarnessTests(unittest.TestCase):
             self.assertNotIn("main.ts", names)
             self.assertNotIn("test_harness.py", names)
 
+    def test_template_tests_alone_are_not_project_tests(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            (tmp / "src").mkdir()
+            (tmp / "src" / "main.go").write_text("package main", encoding="utf-8")
+            (tmp / "tests").mkdir()
+            for name in h.HARNESS_TEST_FILES:
+                (tmp / "tests" / name).write_text("# template test", encoding="utf-8")
+            state = self.base_state()
+            finding = next(x for x in h.findings(state, tmp) if x.control == "DORA-CI-ADAPTER")
+            self.assertEqual(finding.status, h.GAP)
+            self.assertEqual(h.project_test_files(tmp), [])
+
+    def test_product_test_is_detected_alongside_template_tests(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            (tmp / "src").mkdir()
+            (tmp / "src" / "main.go").write_text("package main", encoding="utf-8")
+            (tmp / "tests").mkdir()
+            (tmp / "tests" / "test_harness.py").write_text("# template test", encoding="utf-8")
+            product_test = tmp / "tests" / "test_service.py"
+            product_test.write_text("def test_service(): pass", encoding="utf-8")
+            state = self.base_state()
+            finding = next(x for x in h.findings(state, tmp) if x.control == "DORA-CI-ADAPTER")
+            self.assertEqual(finding.status, h.PASS)
+            self.assertEqual(h.project_test_files(tmp), [product_test])
+
     def test_agnostic_source_detection(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
