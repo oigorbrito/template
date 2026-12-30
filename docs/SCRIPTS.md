@@ -25,21 +25,21 @@ Códigos de saída:
 
 ## bootstrap.py
 
-Configura um projeto recém-criado: idioma, nome, descrição e licença. Depois roda o `harness.py`. Pergunta o que não for informado nas opções.
+Configura um projeto recém-criado: idioma, nome, descrição e licença. Depois roda o `harness.py`, mostra um resumo do resultado e lista os próximos passos. Pergunta o que não for informado nas opções.
 
 ```bash
 python scripts/bootstrap.py
 ```
 
-- `--name`: nome do projeto.
-- `--description`: descrição curta.
+- `--name`: nome do projeto; a pergunta sugere o nome do repositório no GitHub ou, sem ele, o da pasta.
+- `--description`: descrição curta. Se ficar vazia, o `README.md` mantém o aviso `STATUS: UNDEFINED`.
 - `--author`: nome usado na licença MIT; o padrão é o `user.name` do Git.
 - `--spdx`: licença, como `MIT` (padrão) ou `Apache-2.0`. Veja `LICENSE-SELECT.md`.
 - `--lang`: `pt-BR` (padrão) ou `en`.
 
-Altera `README.md`, `LICENSE`, `policy/project-state.json` e os documentos traduzidos, e apaga `template-i18n/`. Uma licença ou um documento que você já mudou não é sobrescrito.
+Altera `README.md`, `LICENSE`, `policy/project-state.json` e os documentos traduzidos, e apaga `template-i18n/`. Uma licença ou um documento que você já mudou não é sobrescrito. Ao rodar de novo, o título e a descrição que já estão no `README.md` também ficam como estão, e o script avisa.
 
-Código de saída: `1` se faltar o nome do projeto; nos outros casos, o código do `harness.py`.
+Código de saída: o do `harness.py`. Se ele falhar, o relatório completo aparece no lugar do resumo.
 
 ## install-hooks.py
 

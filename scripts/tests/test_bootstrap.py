@@ -56,6 +56,17 @@ class BootstrapTests(unittest.TestCase):
         subprocess.run(["git", "init", "-q", str(project)], check=True, env=env)
         return project, env
 
+    def answer(self, project, env, *answers):
+        """Run the script as a person does, answering its questions."""
+        return subprocess.run(
+            [sys.executable, str(project / "scripts" / "bootstrap.py")], cwd=project,
+            env={**env, "PYTHONIOENCODING": "utf-8"}, input="".join(f"{a}\n" for a in answers),
+            capture_output=True, text=True, encoding="utf-8")
+
+    def harness_report(self, project, env):
+        return subprocess.run([sys.executable, str(project / "scripts" / "harness.py")],
+                              cwd=project, env=env, capture_output=True, text=True).stdout
+
     def bootstrap(self, project, env, spdx, lang="en"):
         return subprocess.run(
             [sys.executable, str(project / "scripts" / "bootstrap.py"),
@@ -105,10 +116,71 @@ class BootstrapTests(unittest.TestCase):
                 project, env = self.new_project(tmpdir)
                 subprocess.run(["git", "remote", "add", "origin", remote], cwd=project, env=env, check=True)
                 output = self.bootstrap(project, env, "MIT").stdout
+                self.assertIn("git push\n", output)
                 if expected:
                     self.assertIn(f"  {expected}\n", output)
                 else:
-                    self.assertNotIn("[ACTION REQUIRED]", output)
+                    self.assertNotIn("security settings", output)
+
+    def test_enter_accepts_the_repository_name_and_keeps_the_missing_purpose_visible(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            subprocess.run(["git", "remote", "add", "origin", "https://github.com/someone/my.app.git"],
+                           cwd=project, env=env, check=True)
+            notes = json.loads((project / "policy" / "project-state.json").read_text(encoding="utf-8"))["notes"]
+            result = self.answer(project, env, "en", "", "")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            readme = (project / "README.md").read_text(encoding="utf-8")
+            self.assertTrue(readme.startswith("# my.app\n"))
+            self.assertIn("**STATUS: UNDEFINED**", readme)
+            self.assertIn("1. Describe the project in README.md", result.stdout)
+            state = json.loads((project / "policy" / "project-state.json").read_text(encoding="utf-8"))
+            self.assertEqual(state["notes"], notes)
+
+            # The description can be given later, by running the script again.
+            result = self.answer(project, env, "", "", "Runs payroll.")
+            self.assertIn("[OK] README.md updated.", result.stdout)
+            self.assertNotIn("[KEPT] README.md", result.stdout)
+            self.assertNotIn("Describe the project", result.stdout)
+            self.assertIn("Runs payroll.", (project / "README.md").read_text(encoding="utf-8"))
+
+    def test_without_a_remote_the_folder_name_is_suggested_and_push_is_not(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            result = self.answer(project, env, "en", "", "Something.")
+            self.assertTrue((project / "README.md").read_text(encoding="utf-8").startswith("# new-project\n"))
+            self.assertIn("git commit", result.stdout)
+            self.assertNotIn("git push", result.stdout)
+
+    def test_second_run_does_not_claim_a_change_it_did_not_make(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            self.answer(project, env, "en", "first", "First text.")
+            before = (project / "README.md").read_bytes()
+            output = self.answer(project, env, "", "second", "Second text.").stdout
+            self.assertEqual((project / "README.md").read_bytes(), before)
+            self.assertNotIn("[OK] README.md", output)
+            self.assertIn("[KEPT] README.md already has its own title", output)
+            self.assertIn("[KEPT] README.md already describes the project", output)
+
+    def test_summary_shows_gaps_and_a_failed_check_shows_the_full_report(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            (project / "CONTRIBUTING.md").unlink()
+            result = self.bootstrap(project, env, "MIT")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("LOCAL_GAPS=1", result.stdout)
+            self.assertRegex(result.stdout, r"(?m)^  GAP +OSPS-GV-03\.01 ")
+            self.assertNotRegex(result.stdout, r"(?m)^ *PASS ")
+
+            state = project / "policy" / "project-state.json"
+            state.write_text(state.read_text(encoding="utf-8").replace(
+                '"enforce_local_gaps": false', '"enforce_local_gaps": true'), encoding="utf-8")
+            result = self.bootstrap(project, env, "MIT")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("[ACTION REQUIRED] The check failed", result.stdout)
+            self.assertRegex(result.stdout, r"(?m)^PASS ")
+            self.assertNotIn("Next steps", result.stdout)
 
     def test_hook_installer_fails_outside_a_git_repository(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -128,7 +200,8 @@ class BootstrapTests(unittest.TestCase):
             result = self.bootstrap(project, env, "apache-2.0")
             license_text = (project / "LICENSE").read_text(encoding="utf-8")
             self.assertIn("END OF TERMS AND CONDITIONS", license_text)
-            self.assertRegex(result.stdout, r"(?m)^PASS +OSPS-LE-02\.01 ")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertRegex(self.harness_report(project, env), r"(?m)^PASS +OSPS-LE-02\.01 ")
 
     def test_other_license_stays_pending_without_a_gap_before_release(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -140,7 +213,7 @@ class BootstrapTests(unittest.TestCase):
             self.assertNotIn("MIT License", license_text)
             self.assertNotIn("[ACTION REQUIRED]", result.stdout)
             self.assertIn("LOCAL_GAPS=0", result.stdout)
-            self.assertRegex(result.stdout, r"(?m)^NOT_APPLICABLE +OSPS-LE-03\.01 ")
+            self.assertRegex(self.harness_report(project, env), r"(?m)^NOT_APPLICABLE +OSPS-LE-03\.01 ")
 
     def test_existing_project_license_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as tmpdir:

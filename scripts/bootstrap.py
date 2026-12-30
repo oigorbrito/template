@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import re
 import subprocess
 import sys
@@ -114,21 +115,37 @@ def update_project_state(name: str, maintainer: str, description: str, lang: str
         return
     state = json.loads(STATE_FILE.read_text(encoding="utf-8-sig"))
     state["language"] = lang
-    state["notes"] = f"{name}: {description}"
+    if description:  # Without one, keep the notes that are already there.
+        state["notes"] = f"{name}: {description}"
     write_text(STATE_FILE, json.dumps(state, indent=2, ensure_ascii=False) + "\n")
 
 
-def update_readme(name: str, description: str) -> None:
+def update_readme(name: str, description: str) -> list[str]:
+    """Fill in the template's placeholders; return status lines that say what was and was not written."""
     if not README_FILE.exists():
-        return
-    content = README_FILE.read_text(encoding="utf-8")
-    content = content.replace(TEMPLATE_LANGUAGE_LINK, "")
+        return [_("[KEPT] README.md does not exist and was not created.")]
+    before = README_FILE.read_text(encoding="utf-8")
+    content = before.replace(TEMPLATE_LANGUAGE_LINK, "")
     content = TEMPLATE_ONLY.sub("", content)
-    for purpose in TEMPLATE_PURPOSES.values():
-        content = content.replace(purpose, description)
+    if description:  # Without one, the "STATUS: UNDEFINED" notice stays, because it is still true.
+        for purpose in TEMPLATE_PURPOSES.values():
+            content = content.replace(purpose, description)
     for title in TEMPLATE_TITLES.values():
         content = content.replace(title, f"# {name}")
-    write_text(README_FILE, content)
+    lines = []
+    if content != before:
+        write_text(README_FILE, content)
+        lines.append(_("[OK] README.md updated."))
+    if f"# {name}" not in content.splitlines():
+        lines.append(_("[KEPT] README.md already has its own title; to use the name {}, edit the first line.").format(name))
+    if description and description not in content:
+        lines.append(_("[KEPT] README.md already describes the project; the new description was not applied to it."))
+    return lines or [_("[KEPT] README.md had nothing to change.")]
+
+
+def purpose_is_missing() -> bool:
+    return README_FILE.exists() and any(
+        purpose in README_FILE.read_text(encoding="utf-8") for purpose in TEMPLATE_PURPOSES.values())
 
 
 def default_author() -> str:
@@ -146,17 +163,79 @@ def default_author() -> str:
     return "Project Maintainers"
 
 
-def github_settings_url() -> str:
-    """Security settings page of the origin repository; empty when it is not on GitHub."""
-    try:
-        cp = subprocess.run(
-            ["git", "remote", "get-url", "origin"], cwd=ROOT, check=False,
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
-        )
-    except OSError:
-        return ""
-    match = re.search(r"github\.com[:/]([\w.-]+/[\w.-]+?)(?:\.git)?/?$", cp.stdout.strip())
-    return f"https://github.com/{match.group(1)}/settings/security_analysis" if match else ""
+def origin_url() -> str | None:
+    """Address of the origin remote; empty without one, None outside a Git repository."""
+    def git(*args: str) -> str | None:
+        try:
+            cp = subprocess.run(
+                ["git", *args], cwd=ROOT, check=False,
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
+            )
+        except OSError:
+            return None
+        return cp.stdout.strip() if cp.returncode == 0 else None
+
+    if git("rev-parse", "--git-dir") is None:
+        return None
+    return git("remote", "get-url", "origin") or ""
+
+
+def github_repository(url: str | None) -> str:
+    """owner/name of a GitHub address; empty for any other."""
+    match = re.search(r"github\.com[:/]([\w.-]+/[\w.-]+?)(?:\.git)?/?$", url or "")
+    return match.group(1) if match else ""
+
+
+def run_harness() -> int:
+    """Run the harness and show only its conclusion; show everything when it fails."""
+    res = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "harness.py")], check=False,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+    )
+    totals = {key: re.search(rf"^{key}=(\d+)", res.stdout, re.M) for key in ("LOCAL_GAPS", "NOT_VERIFIED_LOCALLY")}
+    print(_("\nRepository check:"))
+    if res.returncode or not all(totals.values()):
+        print(res.stdout)
+        print(_("[ACTION REQUIRED] The check failed; the lines above say why."))
+        return res.returncode or 1
+    gaps, unknown = (int(match.group(1)) for match in totals.values())
+    if gaps:
+        print(_("  Problems found in the files (LOCAL_GAPS={}):").format(gaps))
+    else:
+        print(_("  No problem found in the files (LOCAL_GAPS=0)."))
+    for line in res.stdout.splitlines():
+        if line.startswith(("GAP ", "MATURITY_REASSESSMENT_REQUIRED ")):
+            print(f"  {line}")
+    print(_("  {} items were not confirmed (UNKNOWN_EXTERNAL). They are not failures, but they are not approved either.").format(unknown))
+    print(_("  Full report: python scripts/harness.py"))
+    return 0
+
+
+def print_next_steps(url: str | None) -> None:
+    steps = []
+    if purpose_is_missing():
+        steps.append([_("Describe the project in README.md, where it says STATUS: UNDEFINED.")])
+    if url is not None:
+        commands = ["     git add -A", '     git commit -m "' + _("Set up the project from the template") + '"']
+        if url:
+            steps.append([_("Send the setup to the remote repository, one command at a time:"), *commands, "     git push"])
+        else:
+            steps.append([_("Save the setup in Git, one command at a time:"), *commands])
+    repository = github_repository(url)
+    if repository:
+        steps.append([
+            _("Check the security settings, which GitHub does not copy from the template:"),
+            f"     https://github.com/{repository}/settings/security_analysis",
+            _("     Public repository: enable Private vulnerability reporting and confirm that Secret Protection and Push protection are on."),
+            _("     Private repository: put a contact e-mail in SECURITY.md instead of the reporting link."),
+        ])
+    if steps:
+        print(_("\nNext steps:"))
+    for number, (first, *rest) in enumerate(steps, 1):
+        print(f"  {number}. {first}")
+        for line in rest:
+            print(line)
 
 
 def ask_language() -> str:
@@ -190,14 +269,12 @@ def main() -> int:
     lang = args.lang or (ask_language() if interactive else language.current())
     language.use(lang)
 
-    name = args.name.strip() or input(_("Project name: ")).strip()
-    description = args.description.strip() or input(_("Project description: ")).strip()
+    url = origin_url()
+    default_name = github_repository(url).rpartition("/")[2] or ROOT.name
+    name = args.name.strip() or input(_("Project name [{}]: ").format(default_name)).strip() or default_name
+    description = args.description.strip() or input(_("Project description (Enter to leave it for later): ")).strip()
     author = args.author.strip() or default_author()
     spdx = args.spdx.strip()
-
-    if not name:
-        print(_("Error: project name is required."), file=sys.stderr)
-        return 1
 
     year = datetime.date.today().year
 
@@ -212,18 +289,14 @@ def main() -> int:
     update_project_state(name, author, description, lang)
     print(_("[OK] policy/project-state.json updated."))
 
-    update_readme(name, description)
-    print(_("[OK] README.md updated."))
+    for line in update_readme(name, description):
+        print(line)
 
-    print(_("\nRunning repository harness:"), flush=True)
-    res = subprocess.run([sys.executable, str(ROOT / "scripts" / "harness.py")])
-    settings_url = github_settings_url()
-    if settings_url:
-        print(_("\n[ACTION REQUIRED] GitHub does not copy settings from the template. In a public repository, open"))
-        print(f"  {settings_url}")
-        print(_("  and enable: Private vulnerability reporting, Secret Protection, Push protection."))
-        print(_("  In a private repository, put a contact e-mail in SECURITY.md instead of the reporting link."))
-    return res.returncode
+    returncode = run_harness()
+    if returncode == 0:
+        print(_("\n[OK] Project set up: {}").format(name))
+        print_next_steps(url)
+    return returncode
 
 
 if __name__ == "__main__":

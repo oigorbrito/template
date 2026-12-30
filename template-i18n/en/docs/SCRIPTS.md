@@ -25,21 +25,21 @@ Exit codes:
 
 ## bootstrap.py
 
-Sets up a newly created project: language, name, description, and license. Then it runs `harness.py`. It asks for whatever the options do not provide.
+Sets up a newly created project: language, name, description, and license. Then it runs `harness.py`, shows a summary of the result, and lists the next steps. It asks for whatever the options do not provide.
 
 ```bash
 python scripts/bootstrap.py
 ```
 
-- `--name`: project name.
-- `--description`: short description.
+- `--name`: project name; the question suggests the GitHub repository name or, without one, the folder name.
+- `--description`: short description. If it is left empty, `README.md` keeps the `STATUS: UNDEFINED` notice.
 - `--author`: name used in the MIT license; the default is Git's `user.name`.
 - `--spdx`: license, such as `MIT` (default) or `Apache-2.0`. See `LICENSE-SELECT.md`.
 - `--lang`: `pt-BR` (default) or `en`.
 
-It changes `README.md`, `LICENSE`, `policy/project-state.json`, and the translated documents, and deletes `template-i18n/`. A license or document that you already changed is not overwritten.
+It changes `README.md`, `LICENSE`, `policy/project-state.json`, and the translated documents, and deletes `template-i18n/`. A license or document that you already changed is not overwritten. When you run it again, the title and description already in `README.md` also stay as they are, and the script says so.
 
-Exit code: `1` if the project name is missing; otherwise, the `harness.py` code.
+Exit code: the `harness.py` code. If it fails, the full report is shown instead of the summary.
 
 ## install-hooks.py
 

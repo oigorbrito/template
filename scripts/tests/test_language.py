@@ -183,7 +183,7 @@ class QuestionTests(unittest.TestCase):
             with self.subTest(answer=answer):
                 output, state = self.answer(answer, "app", "text")
                 self.assertEqual(state["language"], expected)
-                self.assertIn("Project name: " if expected == "en" else "Nome do projeto: ", output)
+                self.assertIn("Project name [" if expected == "en" else "Nome do projeto [", output)
 
     def test_an_invalid_answer_asks_again(self):
         output, state = self.answer("3", "2", "app", "text")
