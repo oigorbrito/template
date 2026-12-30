@@ -23,7 +23,9 @@ HARNESS_TEST_FILES = harness.HARNESS_TEST_FILES
 
 TEMPLATE_REPOSITORY = "oigorbrito/template"
 NESTED_RUN = "TEMPLATE_BOOTSTRAP_NESTED_RUN"
-TEMPLATE_README = f"{b.TEMPLATE_TITLE}\n\n## Project purpose\n\n{b.TEMPLATE_PURPOSE}\n"
+TEMPLATE_TITLE = b.TEMPLATE_TITLES["pt-BR"]
+TEMPLATE_README = (f"{TEMPLATE_TITLE}\n\n{b.TEMPLATE_LANGUAGE_LINK}"
+                   f"## Propósito do projeto\n\n{b.TEMPLATE_PURPOSES['pt-BR']}\n")
 TEMPLATE_LICENSE = b.license_text("MIT", b.TEMPLATE_LICENSE_HOLDER, b.TEMPLATE_LICENSE_YEAR)
 
 
@@ -37,7 +39,7 @@ class BootstrapTests(unittest.TestCase):
             ".git", "__pycache__", "*.pyc", "node_modules", ".venv"))
         # Start from template content even when this runs in a bootstrapped project.
         # TemplateContentTests keeps these fixtures honest against the real files.
-        if b.TEMPLATE_TITLE not in (project / "README.md").read_text(encoding="utf-8"):
+        if TEMPLATE_TITLE not in (project / "README.md").read_text(encoding="utf-8"):
             (project / "README.md").write_text(TEMPLATE_README, encoding="utf-8")
         (project / "LICENSE").write_text(TEMPLATE_LICENSE, encoding="utf-8")
         env = os.environ.copy()
@@ -49,38 +51,42 @@ class BootstrapTests(unittest.TestCase):
         subprocess.run(["git", "init", "-q", str(project)], check=True, env=env)
         return project, env
 
-    def bootstrap(self, project, env, spdx):
+    def bootstrap(self, project, env, spdx, lang="en"):
         return subprocess.run(
             [sys.executable, str(project / "scripts" / "bootstrap.py"),
              "--name", "sample-service", "--description", "Temporary bootstrap test.",
-             "--author", "Test Maintainer", "--spdx", spdx],
+             "--author", "Test Maintainer", "--spdx", spdx, "--lang", lang],
             cwd=project, env=env, capture_output=True, text=True,
         )
 
     @unittest.skipIf(os.environ.get(NESTED_RUN), "already running inside a bootstrapped copy")
     def test_new_project_passes_harness_and_template_suite(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            project, env = self.new_project(tmpdir)
-            result = self.bootstrap(project, env, "MIT")
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for lang in b.language.LANGUAGES:
+            with self.subTest(lang=lang), tempfile.TemporaryDirectory() as tmpdir:
+                project, env = self.new_project(tmpdir)
+                result = self.bootstrap(project, env, "MIT", lang)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-            license_text = (project / "LICENSE").read_text(encoding="utf-8")
-            state = json.loads((project / "policy" / "project-state.json").read_text(encoding="utf-8"))
-            readme = (project / "README.md").read_text(encoding="utf-8")
-            self.assertTrue(license_text.startswith("MIT License\n"))
-            self.assertIn("Test Maintainer\n", license_text)
-            self.assertNotIn(b.TEMPLATE_LICENSE_HOLDER, license_text)
-            self.assertEqual(state["notes"], "sample-service: Temporary bootstrap test.")
-            self.assertTrue(readme.startswith("# sample-service\n"))
+                license_text = (project / "LICENSE").read_text(encoding="utf-8")
+                state = json.loads((project / "policy" / "project-state.json").read_text(encoding="utf-8"))
+                readme = (project / "README.md").read_text(encoding="utf-8")
+                self.assertTrue(license_text.startswith("MIT License\n"))
+                self.assertIn("Test Maintainer\n", license_text)
+                self.assertNotIn(b.TEMPLATE_LICENSE_HOLDER, license_text)
+                self.assertEqual(state["language"], lang)
+                self.assertFalse((project / "template-i18n").exists())
+                self.assertNotIn("template-i18n", readme)
+                self.assertEqual(state["notes"], "sample-service: Temporary bootstrap test.")
+                self.assertTrue(readme.startswith("# sample-service\n"))
 
-            # The project's own code and tests, in any language, must not affect the template suite.
-            (project / "src").mkdir(exist_ok=True)
-            (project / "src" / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
-            (project / "tests").mkdir(exist_ok=True)
-            (project / "tests" / "test_app.py").write_text("import a_missing_dependency\n", encoding="utf-8")
-            suite = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "scripts/tests"],
-                                   cwd=project, env=env, capture_output=True, text=True)
-            self.assertEqual(suite.returncode, 0, suite.stdout + suite.stderr)
+                # The project's own code and tests, in any language, must not affect the template suite.
+                (project / "src").mkdir(exist_ok=True)
+                (project / "src" / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
+                (project / "tests").mkdir(exist_ok=True)
+                (project / "tests" / "test_app.py").write_text("import a_missing_dependency\n", encoding="utf-8")
+                suite = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "scripts/tests"],
+                                       cwd=project, env=env, capture_output=True, text=True)
+                self.assertEqual(suite.returncode, 0, suite.stdout + suite.stderr)
 
     def test_new_project_gets_the_link_to_its_own_security_settings(self):
         for remote, expected in (
@@ -185,7 +191,7 @@ class BootstrapTests(unittest.TestCase):
             (project / "policy" / "project-state.json").write_text("{}", encoding="utf-8")
             blocked = git("push", str(remote), "HEAD:refs/heads/other")
             self.assertNotEqual(blocked.returncode, 0)
-            self.assertIn("Harness verification failed", blocked.stdout + blocked.stderr)
+            self.assertIn(b._("Harness verification failed! Resolve gaps before pushing."), blocked.stdout + blocked.stderr)
 
     def test_update_readme_replaces_template_placeholders(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -227,8 +233,12 @@ class TemplateContentTests(unittest.TestCase):
 
     def test_readme_contains_what_bootstrap_replaces(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertTrue(readme.startswith(b.TEMPLATE_TITLE + "\n"))
-        self.assertIn(b.TEMPLATE_PURPOSE, readme)
+        self.assertTrue(readme.startswith(TEMPLATE_TITLE + "\n"))
+        self.assertIn(b.TEMPLATE_PURPOSES["pt-BR"], readme)
+        self.assertIn(b.TEMPLATE_LANGUAGE_LINK, readme)
+        english = (ROOT / "template-i18n" / "en" / "README.md").read_text(encoding="utf-8")
+        self.assertTrue(english.startswith(b.TEMPLATE_TITLES["en"] + "\n"))
+        self.assertIn(b.TEMPLATE_PURPOSES["en"], english)
 
     def test_license_is_recognized_as_the_template_license(self):
         self.assertTrue(b.is_template_license((ROOT / "LICENSE").read_text(encoding="utf-8")))

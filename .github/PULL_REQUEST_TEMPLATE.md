@@ -1,27 +1,27 @@
-## Summary
+## Resumo
 
-<!-- Explain the problem, why it matters, and the proposed solution. -->
+<!-- Explique o problema, por que ele importa e a solução proposta. -->
 
 Closes #
 
-## Scope
+## Escopo
 
-- Included:
-- Not included:
+- Incluído:
+- Não incluído:
 
-## Verification evidence
+## Evidência de verificação
 
-Report only checks executed against the current PR head (`PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`).
+Informe só verificações executadas no commit mais recente deste PR (`PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`).
 
-| Check | Command / evidence | Result | Notes |
+| Verificação | Comando / evidência | Resultado | Observações |
 |---|---|---|---|
-| Repository harness | `python scripts/harness.py` | | |
-| Tests | `python -m unittest discover -s scripts/tests -v` | | |
-| Stack-specific checks | | | |
+| Verificador do repositório | `python scripts/harness.py` | | |
+| Testes | `python -m unittest discover -s scripts/tests -v` | | |
+| Verificações da stack | | | |
 
-## Maturity and release impact
+## Impacto em maturidade e lançamento
 
-- [ ] No project-state, maturity, or release trigger changed.
-- [ ] Release, maintainer, user-population, or OSPS target facts changed (harness rerun and reviewed).
-- [ ] Documentation updated where needed (`docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/RELEASE.md`).
-- [ ] No credentials, tokens, or unintended generated artifacts committed.
+- [ ] Nenhum gatilho de estado do projeto, maturidade ou lançamento mudou.
+- [ ] Mudaram fatos sobre lançamento, mantenedores, usuários ou alvo OSPS (verificador executado de novo e revisado).
+- [ ] Documentação atualizada onde necessário (`docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/RELEASE.md`).
+- [ ] Nenhuma credencial, token ou artefato gerado sem intenção foi incluído.

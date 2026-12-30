@@ -1,75 +1,66 @@
-# Evidence-Driven Repository Template
+# Template de repositório orientado por evidências
 
-This repository is a **starter harness**, not a claim of maturity or compliance.
+*[Read this in English](template-i18n/en/README.md)*
 
-Its goal is to start any new repository (regardless of language or stack) with:
+Este repositório é um **ponto de partida**, não uma afirmação de maturidade ou conformidade.
 
-- versioned engineering instructions and evidence rules;
-- a minimal executable verification command;
-- machine-readable project state;
-- explicit maturity/release triggers;
-- fail-closed reporting (`PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`);
-- a clear path to stronger controls as externally defined requirements become applicable.
+O objetivo é iniciar qualquer repositório novo (em qualquer linguagem ou stack) com:
 
-## Canonical verification
+- instruções de engenharia e regras de evidência versionadas;
+- um comando mínimo e executável de verificação;
+- estado do projeto legível por máquina;
+- gatilhos explícitos de maturidade e de lançamento;
+- relatório que nunca trata a falta de evidência como aprovação (`PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`);
+- um caminho claro para controles mais fortes, conforme requisitos definidos externamente passem a valer.
+
+## Verificação canônica
 
 ```bash
 python scripts/harness.py
 python -m unittest discover -s scripts/tests -v
 ```
 
-Both commands work on Linux and Windows. If `python` is not found, use `python3` (Linux) or `py` (Windows). `make` is optional: every target only wraps a `python` command listed in the `Makefile`.
+Os dois comandos funcionam no Linux e no Windows. Se `python` não for encontrado, use `python3` (Linux) ou `py` (Windows). O `make` é opcional: cada alvo só chama um comando `python` listado no `Makefile`.
 
-## First-use checklist
+## Primeiros passos
 
-Run the interactive bootstrap script:
+Rode o script interativo de configuração:
 
 ```bash
 python scripts/bootstrap.py
 ```
 
-Or complete these steps manually:
-1. Replace the project name and purpose below.
-2. Before the first release or before the project goes online, replace the template's MIT license in `LICENSE` with your own (see `LICENSE-SELECT.md`).
-3. Update `policy/project-state.json` with observable facts only.
-4. Implement the project (e.g., in `src/`, `app/`, or `lib/`) and stack-specific tests (in `tests/` or equivalent).
-5. Configure GitHub Repository Rules / branch protection outside the repository.
-6. In a public repository, open *Settings > Advanced Security* and enable *Private vulnerability reporting* (used by `SECURITY.md`), *Secret Protection*, and *Push protection*. GitHub does not copy these settings from the template. In a private repository, put a contact e-mail in `SECURITY.md` instead of the reporting link.
-7. Enable OpenSSF Scorecard using `.github/workflows/scorecard.yml.example` after pinning every action to an exact commit SHA.
+Ele pergunta primeiro o idioma, português ou inglês. Para escolher inglês sem a pergunta, use `--lang en`. Os documentos e as mensagens dos scripts ficam no idioma escolhido, e a outra versão é removida. Os rótulos de resultado (`PASS`, `GAP`, ...) e o código são iguais nos dois idiomas.
 
-## Project purpose
+Para mudar de ideia antes do primeiro commit, desfaça a configuração com `git restore .` e rode o script de novo. Esse comando descarta todas as alterações ainda sem commit.
+
+Ou siga estes passos manualmente (os documentos continuam em português):
+1. Troque o nome e o propósito do projeto abaixo.
+2. Antes do primeiro lançamento ou de colocar o projeto online, troque a licença MIT do template em `LICENSE` pela sua (veja `LICENSE-SELECT.md`).
+3. Atualize `policy/project-state.json` somente com fatos observáveis.
+4. Implemente o projeto (por exemplo, em `src/`, `app/` ou `lib/`) e os testes da sua stack (em `tests/` ou equivalente).
+5. Configure as regras do repositório ou a proteção de branch no GitHub, fora do repositório.
+6. Em um repositório público, abra *Settings > Advanced Security* e ative *Private vulnerability reporting* (usado por `SECURITY.md`), *Secret Protection* e *Push protection*. O GitHub não copia essas configurações do template. Em um repositório privado, coloque um e-mail de contato em `SECURITY.md` no lugar do link de relato.
+7. Ative o OpenSSF Scorecard com `.github/workflows/scorecard.yml.example` depois de fixar cada action em um SHA de commit exato.
+
+## Propósito do projeto
 
 **STATUS: UNDEFINED**
 
-Describe the project here before implementation is considered established.
+Descreva o projeto aqui antes de considerar a implementação estabelecida.
 
-## Basic usage
+## Uso básico
 
 **STATUS: NOT_RELEASED**
 
-Before the first official release, replace this section with installation, configuration, and basic usage instructions.
+Antes do primeiro lançamento oficial, troque esta seção por instruções de instalação, configuração e uso básico.
 
-## Defect reporting
+## Relato de defeitos
 
-Use GitHub Issues for non-sensitive defects. Security vulnerabilities must follow `SECURITY.md`.
+Use as Issues do GitHub para defeitos que não envolvem segurança. Vulnerabilidades devem seguir `SECURITY.md`.
 
-## Maturity semantics
+## O que significa maturidade
 
-`product_stage` in `policy/project-state.json` is informational only. Terms like `MVP` are **not** treated as proof of an OpenSSF maturity level.
+`product_stage` em `policy/project-state.json` é só informativo. Termos como `MVP` **não** são tratados como prova de um nível de maturidade da OpenSSF.
 
-The normative security maturity target is `osps_target_level`, and every promotion must be backed by observable evidence. See `docs/MATURITY.md`.
-
----
-
-<details>
-<summary>Versão resumida em Português (PT-BR)</summary>
-
-Este repositório é um **harness inicial** agnóstico de stack, não uma afirmação de maturidade ou conformidade.
-
-- **Verificação canônica:** `python scripts/harness.py` e `python -m unittest discover -s scripts/tests -v`
-- **Setup inicial:** `python scripts/bootstrap.py`
-- **Regra de evidência:** `IMPLEMENTED != EXECUTED, EXECUTED != VERIFIED` (consulte `AGENTS.md`).
-- **Estados:** `PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`.
-- **Maturidade:** `product_stage` é apenas descritivo; o alvo normativo é `osps_target_level` em `policy/project-state.json` (consulte `docs/MATURITY.md`).
-
-</details>
+O alvo normativo de maturidade de segurança é `osps_target_level`, e toda promoção precisa de evidência observável. Veja `docs/MATURITY.md`.

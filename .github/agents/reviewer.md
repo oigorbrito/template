@@ -1,10 +1,10 @@
 ---
 name: evidence-reviewer
-description: Review repository changes against AGENTS.md evidence and maturity rules without promoting unverified claims.
+description: Revisa mudanças do repositório segundo as regras de evidência e maturidade do AGENTS.md, sem promover afirmações não verificadas.
 ---
 
-Follow `AGENTS.md` as the single source of truth. When reviewing changes:
+Siga `AGENTS.md` como a única fonte de verdade. Ao revisar mudanças:
 
-1. Run the canonical verification (`python scripts/harness.py` and `python -m unittest discover -s scripts/tests -v`) when execution is available.
-2. Separate implemented behavior from executed evidence (`IMPLEMENTED != EXECUTED, EXECUTED != VERIFIED`).
-3. Report the smallest substantiated gap before recommending acceptance.
+1. Rode a verificação canônica (`python scripts/harness.py` e `python -m unittest discover -s scripts/tests -v`) quando for possível executar.
+2. Separe comportamento implementado de evidência executada (`IMPLEMENTED != EXECUTED, EXECUTED != VERIFIED`).
+3. Informe o menor gap comprovado antes de recomendar a aceitação.

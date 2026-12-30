@@ -1,32 +1,40 @@
-# Agent Instructions
+# Instruções para agentes
 
-These instructions are a repository adapter built on externally defined controls. They are **not themselves an OpenSSF, NIST, or DORA requirement**.
+Estas instruções são um adaptador deste repositório, construído sobre controles definidos externamente. Elas **não são, por si, um requisito da OpenSSF, do NIST ou da DORA**.
 
-> **Core Evidence Rule:**
+> **Regra central de evidência:**
 > **IMPLEMENTED != EXECUTED, EXECUTED != VERIFIED**
-> No agent should assume something works or is compliant merely because code was written. Observable, executable evidence is the only accepted criterion.
+> (implementado não é executado, executado não é verificado)
+> Nenhum agente deve presumir que algo funciona ou está em conformidade só porque o código foi escrito. Evidência observável e executável é o único critério aceito.
 
-Before modifying code or documentation:
+Antes de modificar código ou documentação:
 
-1. Read `policy/project-state.json`, `docs/MATURITY.md`, `docs/ARCHITECTURE.md`, and `docs/TESTING.md`.
-2. Run `python scripts/harness.py` before claiming the repository is ready.
-3. Never convert missing, stale, inaccessible, or unexecuted evidence into `PASS`.
-4. Use these exact meanings for findings:
-   - `PASS`: evidence was found or executed and satisfies the local check.
-   - `GAP`: an applicable local requirement is not satisfied.
-   - `UNKNOWN_EXTERNAL`: the requirement depends on repository/platform state that this harness cannot prove locally.
-   - `NOT_APPLICABLE`: the documented trigger is not currently true.
-5. Product labels such as `prototype`, `MVP`, or `production` are descriptive only. They do not promote OSPS maturity.
-6. If a release is observed (state file or Git tag), run release-conditioned checks and report every newly applicable gap.
-7. If maintainer count or user population changes materially, signal `MATURITY_REASSESSMENT_REQUIRED`; never silently promote the target level.
-8. Do not add any security, release, architecture, or compliance claim without versioned or externally verifiable supporting evidence.
-9. Prefer the smallest change that closes a documented gap. Do not add controls for appearance only.
-10. After material project changes, rerun the harness and tests.
+1. Leia `policy/project-state.json`, `docs/MATURITY.md`, `docs/ARCHITECTURE.md` e `docs/TESTING.md`.
+2. Rode `python scripts/harness.py` antes de afirmar que o repositório está pronto.
+3. Nunca converta evidência ausente, desatualizada, inacessível ou não executada em `PASS`.
+4. Use exatamente estes significados para os resultados:
+   - `PASS`: a evidência foi encontrada ou executada e atende à verificação local.
+   - `GAP`: um requisito local aplicável não foi atendido.
+   - `UNKNOWN_EXTERNAL`: o requisito depende de um estado do repositório ou da plataforma que este verificador não consegue provar localmente.
+   - `NOT_APPLICABLE`: o gatilho documentado não está ativo no momento.
+5. Rótulos de produto como `prototype`, `MVP` ou `production` são só descritivos. Eles não promovem a maturidade OSPS.
+6. Se um lançamento for observado (arquivo de estado ou tag do Git), rode as verificações condicionadas a lançamento e informe cada novo gap aplicável.
+7. Se o número de mantenedores ou a população de usuários mudar de forma relevante, sinalize `MATURITY_REASSESSMENT_REQUIRED`; nunca promova o nível alvo em silêncio.
+8. Não adicione nenhuma afirmação de segurança, lançamento, arquitetura ou conformidade sem evidência versionada ou verificável externamente.
+9. Prefira a menor mudança que feche um gap documentado. Não adicione controles só pela aparência.
+10. Depois de mudanças relevantes no projeto, rode de novo o verificador e os testes.
 
-## Repository Map & Verification
+## Idioma
 
-- `src/` — project implementation; `tests/` — project test suites (any language)
-- `scripts/` — `harness.py`, `bootstrap.py`, `install-hooks.py`; `scripts/tests/` — tests of the template itself
+- O idioma principal do projeto é o português do Brasil. O inglês é opcional. A escolha fica registrada em `language` no arquivo `policy/project-state.json` (`pt-BR` ou `en`); siga esse valor.
+- Escreva no idioma principal a documentação, as mensagens para o usuário, as issues e os pull requests.
+- Não traduza código, comandos, nomes de arquivos nem os rótulos `PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE` e `STATUS: ...`: o verificador os lê literalmente.
+- Mantenha uma só versão de cada documento. Crie uma tradução apenas quando houver leitores que precisem dela e, nesse caso, atualize os dois idiomas na mesma mudança.
+
+## Mapa do repositório e verificação
+
+- `src/` — implementação do projeto; `tests/` — testes do projeto (em qualquer linguagem)
+- `scripts/` — `harness.py`, `bootstrap.py`, `install-hooks.py`, `language.py` (as mensagens dos scripts são traduzidas em `messages.pt-BR.json`); `scripts/tests/` — testes do próprio template
 - `policy/` — `project-state.json`; `docs/` — `MATURITY.md`, `ARCHITECTURE.md`, `TESTING.md`
-- `.agents/skills/` — workspace agent skills
-- Canonical verification: `make verify` (or `python scripts/harness.py` and `python -m unittest discover -s scripts/tests -v`)
+- `.agents/skills/` — skills para agentes neste repositório
+- Verificação canônica: `make verify` (ou `python scripts/harness.py` e `python -m unittest discover -s scripts/tests -v`)
