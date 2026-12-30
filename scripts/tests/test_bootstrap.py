@@ -144,6 +144,27 @@ class BootstrapTests(unittest.TestCase):
             self.assertNotIn("Describe the project", result.stdout)
             self.assertIn("Runs payroll.", (project / "README.md").read_text(encoding="utf-8"))
 
+    def test_missing_git_identity_is_explained_and_a_configured_one_is_not_mentioned(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            for key in ("NAME", "EMAIL"):
+                for role in ("AUTHOR", "COMMITTER"):
+                    env.pop(f"GIT_{role}_{key}", None)
+            env.pop("EMAIL", None)
+            subprocess.run(["git", "remote", "add", "origin", "https://github.com/someone/app.git"],
+                           cwd=project, env=env, check=True)
+            output = self.answer(project, env, "en", "", "Something.").stdout
+            self.assertIn("[OK] LICENSE written: MIT, copyright holder: someone\n", output)
+            self.assertIn(" someone\n", (project / "LICENSE").read_text(encoding="utf-8"))
+            self.assertLess(output.index("git config --global user.email"), output.index("git commit"))
+
+            for key, value in (("user.name", "Someone"), ("user.email", "someone@example.invalid")):
+                self.assertIn(f"git config --global {key}", self.answer(project, env, "", "", "").stdout)
+                subprocess.run(["git", "config", key, value], cwd=project, env=env, check=True)
+            output = self.answer(project, env, "", "", "").stdout
+            self.assertNotIn("git config", output)
+            self.assertIn("git commit", output)
+
     def test_without_a_remote_the_folder_name_is_suggested_and_push_is_not(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             project, env = self.new_project(tmpdir)

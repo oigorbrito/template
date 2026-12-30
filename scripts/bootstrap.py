@@ -107,7 +107,9 @@ def update_license(spdx_id: str, author: str, year: int) -> str:
     write_text(LICENSE_FILE, text)
     if LICENSE_PENDING_MARKER in text:
         return _("[INFO] LICENSE is a placeholder for {}. Only before publishing or releasing the project, replace it with the text from https://spdx.org/licenses/{}.html").format(spdx_id, spdx_id)
-    return _("[OK] LICENSE written: {}").format(spdx_id)
+    if author not in text:  # Some licenses, such as Apache-2.0, name no holder.
+        return _("[OK] LICENSE written: {}").format(spdx_id)
+    return _("[OK] LICENSE written: {}, copyright holder: {}").format(spdx_id, author)
 
 
 def update_project_state(name: str, maintainer: str, description: str, lang: str = language.DEFAULT_LANGUAGE) -> None:
@@ -148,33 +150,33 @@ def purpose_is_missing() -> bool:
         purpose in README_FILE.read_text(encoding="utf-8") for purpose in TEMPLATE_PURPOSES.values())
 
 
-def default_author() -> str:
-    """Resolve default author from git config, falling back to a generic label."""
+def git(*args: str) -> str | None:
+    """Output of a Git command; None when Git is missing or the command fails."""
     try:
         cp = subprocess.run(
-            ["git", "config", "user.name"], cwd=ROOT, check=False,
+            ["git", *args], cwd=ROOT, check=False,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
         )
-        name = cp.stdout.strip()
-        if name:
-            return name
     except OSError:
-        pass
-    return "Project Maintainers"
+        return None
+    return cp.stdout.strip() if cp.returncode == 0 else None
+
+
+def default_author(url: str | None) -> str:
+    """Name in the Git settings, else the owner of the GitHub repository, else a generic label."""
+    return git("config", "user.name") or github_repository(url).partition("/")[0] or "Project Maintainers"
+
+
+def commit_identity_is_missing() -> bool:
+    """Whether Git lacks the name and e-mail that a commit needs.
+
+    useConfigOnly stops Git from making up an address from the computer's name.
+    """
+    return git("-c", "user.useConfigOnly=true", "var", "GIT_AUTHOR_IDENT") is None
 
 
 def origin_url() -> str | None:
     """Address of the origin remote; empty without one, None outside a Git repository."""
-    def git(*args: str) -> str | None:
-        try:
-            cp = subprocess.run(
-                ["git", *args], cwd=ROOT, check=False,
-                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
-            )
-        except OSError:
-            return None
-        return cp.stdout.strip() if cp.returncode == 0 else None
-
     if git("rev-parse", "--git-dir") is None:
         return None
     return git("remote", "get-url", "origin") or ""
@@ -216,13 +218,23 @@ def print_next_steps(url: str | None) -> None:
     steps = []
     if purpose_is_missing():
         steps.append([_("Describe the project in README.md, where it says STATUS: UNDEFINED.")])
+    repository = github_repository(url)
+    if url is not None and commit_identity_is_missing():
+        step = [
+            _("Tell Git who you are, once per computer, with your own name and e-mail:"),
+            '     git config --global user.name "' + _("Your Name") + '"',
+            '     git config --global user.email "' + _("you@example.com") + '"',
+            _("     Both are recorded in every commit, and anyone can see them in a public repository."),
+        ]
+        if repository:
+            step.append(_("     To keep your e-mail private, use the noreply address shown at https://github.com/settings/emails"))
+        steps.append(step)
     if url is not None:
         commands = ["     git add -A", '     git commit -m "' + _("Set up the project from the template") + '"']
         if url:
             steps.append([_("Send the setup to the remote repository, one command at a time:"), *commands, "     git push"])
         else:
             steps.append([_("Save the setup in Git, one command at a time:"), *commands])
-    repository = github_repository(url)
     if repository:
         steps.append([
             _("Check the security settings, which GitHub does not copy from the template:"),
@@ -257,7 +269,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=_("Bootstrap a repository initialized from this template."))
     parser.add_argument("--name", required=False, default="", help=_("Project name"))
     parser.add_argument("--description", required=False, default="", help=_("Brief project description"))
-    parser.add_argument("--author", required=False, default="", help=_("Author/Maintainer name (defaults to git user.name)"))
+    parser.add_argument("--author", required=False, default="", help=_("Author/Maintainer name (defaults to git user.name, then to the GitHub repository owner)"))
     parser.add_argument("--spdx", required=False, default="MIT", help=_("SPDX license identifier (e.g. MIT, Apache-2.0)"))
     parser.add_argument("--lang", choices=language.LANGUAGES,
                         help=_("Language of the documents and messages (default: {})").format(language.DEFAULT_LANGUAGE))
@@ -273,7 +285,7 @@ def main() -> int:
     default_name = github_repository(url).rpartition("/")[2] or ROOT.name
     name = args.name.strip() or input(_("Project name [{}]: ").format(default_name)).strip() or default_name
     description = args.description.strip() or input(_("Project description (Enter to leave it for later): ")).strip()
-    author = args.author.strip() or default_author()
+    author = args.author.strip() or default_author(url)
     spdx = args.spdx.strip()
 
     year = datetime.date.today().year
