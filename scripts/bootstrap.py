@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -112,7 +114,6 @@ def update_readme(name: str, description: str) -> None:
 
 def default_author() -> str:
     """Resolve default author from git config, falling back to a generic label."""
-    import subprocess
     try:
         cp = subprocess.run(
             ["git", "config", "user.name"], cwd=ROOT, check=False,
@@ -124,6 +125,19 @@ def default_author() -> str:
     except OSError:
         pass
     return "Project Maintainers"
+
+
+def github_settings_url() -> str:
+    """Security settings page of the origin repository, or how to find it."""
+    try:
+        cp = subprocess.run(
+            ["git", "remote", "get-url", "origin"], cwd=ROOT, check=False,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
+        )
+    except OSError:
+        return "Settings > Advanced Security"
+    match = re.search(r"github\.com[:/]([\w.-]+/[\w.-]+?)(?:\.git)?/?$", cp.stdout.strip())
+    return f"https://github.com/{match.group(1)}/settings/security_analysis" if match else "Settings > Advanced Security"
 
 
 def main() -> int:
@@ -159,8 +173,11 @@ def main() -> int:
     print("[OK] README.md updated.")
 
     print("\nRunning repository harness:", flush=True)
-    import subprocess
     res = subprocess.run([sys.executable, str(ROOT / "scripts" / "harness.py")])
+    print("\n[ACTION REQUIRED] GitHub does not copy settings from the template. In a public repository, open")
+    print(f"  {github_settings_url()}")
+    print("  and enable: Private vulnerability reporting, Secret Protection, Push protection.")
+    print("  In a private repository, put a contact e-mail in SECURITY.md instead of the reporting link.")
     return res.returncode
 
 

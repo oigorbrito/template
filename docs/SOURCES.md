@@ -38,6 +38,17 @@ Used for: empirical support for comprehensive version control, automated build/t
 
 Used for: template repository mechanics and recognized locations for Copilot/agent instructions.
 
+- https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository
+- https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+
+Also used for: private vulnerability reporting and Dependabot configuration.
+
+## Gitleaks
+
+- https://github.com/gitleaks/gitleaks
+
+Used for: secret scanning in CI. Betterleaks, announced by the Gitleaks author as its successor, was compared on 2026-12-30: both found the same number of planted secrets (5), but Betterleaks also reported an example password in this template's history. It accepts Gitleaks configuration files, so switching later is inexpensive.
+
 ## Repository-specific adapters (not external requirements)
 
 The following are implementation choices made solely to operationalize the external material:

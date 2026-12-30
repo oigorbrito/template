@@ -34,7 +34,8 @@ Or complete these steps manually:
 3. Update `policy/project-state.json` with observable facts only.
 4. Implement the project (e.g., in `src/`, `app/`, or `lib/`) and stack-specific tests (in `tests/` or equivalent).
 5. Configure GitHub Repository Rules / branch protection outside the repository.
-6. Enable OpenSSF Scorecard using `.github/workflows/scorecard.yml.example` after pinning every action to an exact commit SHA.
+6. In a public repository, open *Settings > Advanced Security* and enable *Private vulnerability reporting* (used by `SECURITY.md`), *Secret Protection*, and *Push protection*. GitHub does not copy these settings from the template. In a private repository, put a contact e-mail in `SECURITY.md` instead of the reporting link.
+7. Enable OpenSSF Scorecard using `.github/workflows/scorecard.yml.example` after pinning every action to an exact commit SHA.
 
 ## Project purpose
 

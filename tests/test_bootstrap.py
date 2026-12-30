@@ -79,6 +79,17 @@ class BootstrapTests(unittest.TestCase):
                                    cwd=project / "tests", env=env, capture_output=True, text=True)
             self.assertEqual(suite.returncode, 0, suite.stdout + suite.stderr)
 
+    def test_new_project_gets_the_link_to_its_own_security_settings(self):
+        for remote, expected in (
+            ("https://github.com/someone/my.app.git", "https://github.com/someone/my.app/settings/security_analysis"),
+            ("git@github.com:someone/app.git", "https://github.com/someone/app/settings/security_analysis"),
+            ("https://example.com/someone/app.git", "Settings > Advanced Security"),
+        ):
+            with self.subTest(remote=remote), tempfile.TemporaryDirectory() as tmpdir:
+                project, env = self.new_project(tmpdir)
+                subprocess.run(["git", "remote", "add", "origin", remote], cwd=project, env=env, check=True)
+                self.assertIn(f"  {expected}\n", self.bootstrap(project, env, "MIT").stdout)
+
     def test_non_mit_license_is_reported_as_pending(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             project, env = self.new_project(tmpdir)

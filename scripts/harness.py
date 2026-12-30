@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -130,6 +131,183 @@ def project_test_files(root: Path = ROOT) -> list[Path]:
     return result
 
 
+def read_text(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+
+
+def repository_files(root: Path = ROOT) -> list[Path] | None:
+    """Files Git tracks or would add (ignored files excluded); None when Git cannot tell."""
+    try:
+        cp = subprocess.run(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=root,
+            check=False, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        )
+    except OSError:
+        return None
+    if cp.returncode != 0:
+        return None
+    names = {n for n in cp.stdout.decode("utf-8", errors="surrogateescape").split("\0") if n}
+    return [path for path in (root / n for n in sorted(names)) if path.is_file()]
+
+
+def listed(paths: list[Path], root: Path) -> str:
+    names = [p.relative_to(root).as_posix() for p in paths]
+    return ", ".join(names[:3]) + (f" (+{len(names) - 3} more)" if len(names) > 3 else "")
+
+
+# Every assessment requirement that OSPS Baseline v2026.08.28 lists for Maturity Level 1.
+# Each one must appear in the report, so a requirement this harness cannot check is
+# reported as such instead of being silently absent from LOCAL_GAPS.
+LEVEL_1_REQUIREMENTS = frozenset({
+    "OSPS-AC-01.01", "OSPS-AC-02.01", "OSPS-AC-03.01", "OSPS-AC-03.02",
+    "OSPS-BR-01.01", "OSPS-BR-01.03", "OSPS-BR-03.01", "OSPS-BR-03.02", "OSPS-BR-07.01",
+    "OSPS-DO-01.01", "OSPS-DO-02.01",
+    "OSPS-GV-02.01", "OSPS-GV-03.01",
+    "OSPS-LE-02.01", "OSPS-LE-02.02", "OSPS-LE-03.01", "OSPS-LE-03.02",
+    "OSPS-QA-01.01", "OSPS-QA-01.02", "OSPS-QA-02.01", "OSPS-QA-04.01", "OSPS-QA-05.01", "OSPS-QA-05.02",
+    "OSPS-VM-02.01",
+})
+
+# Values an outside contributor controls (branch names, titles, messages, ...).
+UNTRUSTED_CONTEXT = re.compile(
+    r"\$\{\{[^}]*\b(?:github\.head_ref|github\.ref_name"
+    r"|github\.event\.[\w.*\[\]-]*\b(?:title|body|message|name|email|ref|label|page_name|default_branch))\b")
+PRIVILEGED_TRIGGER = re.compile(r"\b(?:pull_request_target|workflow_run)\b")
+UNTRUSTED_CHECKOUT = re.compile(r"github\.event\.(?:pull_request\.head|workflow_run\.head_)|github\.head_ref")
+SECRET_SCANNERS = re.compile(r"\b(?:gitleaks|betterleaks|trufflehog|detect-secrets|ggshield)\b", re.I)
+
+
+def workflow_lines(path: Path) -> list[str]:
+    return [line for line in read_text(path).splitlines() if not line.lstrip().startswith("#")]
+
+
+def script_lines(lines: list[str]) -> list[str]:
+    """Lines of `run:` and `script:` values, found by indentation (no YAML parser in stdlib)."""
+    found: list[str] = []
+    indent = None
+    for line in lines:
+        if indent is not None and (not line.strip() or len(line) - len(line.lstrip()) > indent):
+            found.append(line)
+            continue
+        match = re.match(r"^(\s*(?:-\s+)?)(?:run|script):", line)
+        indent = len(match.group(1)) if match else None
+        if match:
+            found.append(line)
+    return found
+
+
+def workflow_findings(root: Path) -> list[Finding]:
+    folder = root / ".github" / "workflows"
+    workflows = {p: workflow_lines(p) for p in sorted(folder.glob("*.y*ml"))} if folder.is_dir() else {}
+    if not workflows:
+        return [Finding(NA, "OSPS-BR-01.01", "No GitHub Actions workflow found."),
+                Finding(NA, "OSPS-BR-01.03", "No GitHub Actions workflow found.")]
+    injected = [p for p, lines in workflows.items() if any(UNTRUSTED_CONTEXT.search(x) for x in script_lines(lines))]
+    privileged = [p for p, lines in workflows.items() if PRIVILEGED_TRIGGER.search("\n".join(lines))]
+    exposed = [p for p in privileged if UNTRUSTED_CHECKOUT.search("\n".join(workflows[p]))]
+    result = [Finding(GAP, "OSPS-BR-01.01", f"Untrusted input is expanded inside a script; pass it through env: instead: {listed(injected, root)}")
+              if injected else Finding(PASS, "OSPS-BR-01.01", "No known untrusted input is expanded inside workflow scripts.")]
+    if exposed:
+        result.append(Finding(GAP, "OSPS-BR-01.03", f"A privileged trigger uses contributor-controlled code: {listed(exposed, root)}"))
+    elif privileged:
+        result.append(Finding(UNKNOWN, "OSPS-BR-01.03", f"Review that privileged triggers never run contributor code: {listed(privileged, root)}"))
+    else:
+        result.append(Finding(PASS, "OSPS-BR-01.03", "No workflow uses a trigger that exposes credentials to contributor code."))
+    return result
+
+
+def is_sensitive_file(path: Path) -> bool:
+    name = path.name.lower()
+    if name == ".env" or name.startswith(".env."):
+        return not name.endswith((".example", ".sample", ".template"))
+    if name in {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519"} or name.endswith((".pfx", ".p12")):
+        return True
+    return name.endswith((".pem", ".key")) and "PRIVATE KEY-----" in read_text(path)
+
+
+def secret_finding(root: Path, files: list[Path] | None) -> Finding:
+    control = "OSPS-BR-07.01"
+    if files is None:
+        return Finding(UNKNOWN, control, "Not a Git repository; versioned files cannot be listed.")
+    sensitive = [p for p in files if is_sensitive_file(p)]
+    if sensitive:
+        return Finding(GAP, control, f"Files that usually hold secrets are not ignored by Git: {listed(sensitive, root)}")
+    folder = root / ".github" / "workflows"
+    text = "\n".join("\n".join(workflow_lines(p)) for p in folder.glob("*.y*ml")) if folder.is_dir() else ""
+    if not SECRET_SCANNERS.search(text):
+        return Finding(GAP, control, "No secret scanner runs in CI.")
+    return Finding(PASS, control, "No secret-bearing files found and CI scans for secrets; hosted execution must still be observed.")
+
+
+EXECUTABLE_MAGIC = (b"\x7fELF", b"MZ", b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\0asm")
+BINARY_LIBRARY_SUFFIXES = (".a", ".o", ".obj", ".lib", ".jar", ".war", ".pyc", ".whl", ".nupkg",
+                           ".zip", ".tar", ".gz", ".tgz", ".bz2", ".xz", ".7z", ".rar")
+
+
+def starts_with(path: Path, prefixes: tuple[bytes, ...]) -> bool:
+    try:
+        with path.open("rb") as handle:
+            return handle.read(4).startswith(prefixes)
+    except OSError:
+        return False
+
+
+def binary_findings(root: Path, files: list[Path] | None) -> list[Finding]:
+    if files is None:
+        return [Finding(UNKNOWN, c, "Not a Git repository; versioned files cannot be listed.")
+                for c in ("OSPS-QA-05.01", "OSPS-QA-05.02")]
+    executables = [p for p in files if starts_with(p, EXECUTABLE_MAGIC)]
+    opaque = [p for p in files if p not in executables and p.name.lower().endswith(BINARY_LIBRARY_SUFFIXES)]
+    return [
+        Finding(GAP, "OSPS-QA-05.01", f"Generated executables are versioned: {listed(executables, root)}") if executables
+        else Finding(PASS, "OSPS-QA-05.01", "No compiled executable is versioned."),
+        Finding(GAP, "OSPS-QA-05.02", f"Binary files that cannot be reviewed are versioned: {listed(opaque, root)}") if opaque
+        else Finding(PASS, "OSPS-QA-05.02", "No binary library or archive is versioned."),
+    ]
+
+
+# Distinctive wording of common licenses approved by OSI or FSF.
+FREE_LICENSE_TEXT = (
+    "permission is hereby granted, free of charge, to any person obtaining a copy",
+    "apache license version 2.0, january 2004",
+    "gnu general public license version", "gnu lesser general public license version",
+    "gnu affero general public license version",
+    "mozilla public license version 2.0", "eclipse public license - v 2.0",
+    "redistribution and use in source and binary forms, with or without modification, are permitted",
+    "permission to use, copy, modify, and/or distribute this software for any purpose",
+    "this is free and unencumbered software released into the public domain",
+)
+
+
+def free_license_recognized(root: Path) -> bool:
+    text = " ".join((read_text(root / "LICENSE") or read_text(root / "COPYING")).lower().split())
+    return "commons clause" not in text and any(t in text for t in FREE_LICENSE_TEXT)
+
+
+INSECURE_URL = re.compile(r"\b(?:http|git|ftp)://(?!localhost\b|127\.|0\.0\.0\.0|\[::1\]|example\.)", re.I)
+MANIFESTS = ("package.json", "pyproject.toml", "requirements*.txt", "setup.py", "Pipfile", "go.mod", "Cargo.toml",
+             "Gemfile", "composer.json", "pom.xml", "build.gradle*", "*.csproj", "*.fsproj", "packages.config",
+             "Package.swift", "pubspec.yaml", "mix.exs", "CMakeLists.txt", "conanfile.*", "vcpkg.json")
+
+SECURITY_PLACEHOLDER = "PRIVATE_REPORTING_CHANNEL_NOT_CONFIGURED"
+GITHUB_PRIVATE_REPORT = "/security/advisories/new"
+CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|https://\S+")
+
+
+def security_contact(root: Path) -> tuple[str, str]:
+    """Status of the contact in SECURITY.md, used by the Level 1 and Level 2 requirements."""
+    text = next((t for t in (read_text(root / d / "SECURITY.md") for d in ("", ".github", "docs")) if t), "")
+    if not text:
+        return GAP, "SECURITY.md is missing."
+    if SECURITY_PLACEHOLDER in text:
+        return GAP, "SECURITY.md has no security contact yet."
+    if GITHUB_PRIVATE_REPORT in text:
+        return UNKNOWN, "SECURITY.md uses GitHub private reporting; confirm it is enabled in Settings > Advanced Security."
+    if CONTACT.search(text):
+        return PASS, "SECURITY.md names a security contact."
+    return GAP, "SECURITY.md names no e-mail address or reporting link."
+
+
 def findings(state: dict, root: Path = ROOT) -> list[Finding]:
     f: list[Finding] = []
     level = state["osps_target_level"]
@@ -145,6 +323,29 @@ def findings(state: dict, root: Path = ROOT) -> list[Finding]:
     else:
         license_status, license_msg = PASS, "Recognized license location exists."
     f.append(Finding(license_status, "OSPS-LE-03.01", license_msg))
+    if license_status == GAP:
+        f.append(Finding(GAP, "OSPS-LE-02.01", "No complete license text to evaluate."))
+    elif free_license_recognized(root):
+        f.append(Finding(PASS, "OSPS-LE-02.01", "License text matches a common OSI/FSF-approved license."))
+    else:
+        f.append(Finding(UNKNOWN, "OSPS-LE-02.01", "License text not recognized; confirm that it is OSI or FSF approved."))
+
+    files = repository_files(root)
+    contact_status, contact_msg = security_contact(root)
+    f.append(Finding(contact_status, "OSPS-VM-02.01", contact_msg))
+    f.append(secret_finding(root, files))
+    f.extend(binary_findings(root, files))
+    f.extend(workflow_findings(root))
+    insecure = [p for p in (root/"README.md", root/"SECURITY.md", root/"CONTRIBUTING.md", root/"docs"/"RELEASE.md")
+                if INSECURE_URL.search(read_text(p))]
+    f.append(Finding(GAP if insecure else PASS, "OSPS-BR-03.01",
+                     f"Unencrypted links found; use https: {listed(insecure, root)}" if insecure else "Project documents link only to encrypted addresses."))
+    if not source_files_present(root):
+        f.append(Finding(NA, "OSPS-QA-02.01", "No project implementation observed yet."))
+    elif any(p.match(pattern) for p in files or [] for pattern in MANIFESTS):
+        f.append(Finding(PASS, "OSPS-QA-02.01", "Dependency manifest found."))
+    else:
+        f.append(Finding(UNKNOWN, "OSPS-QA-02.01", "No known dependency manifest found; add one or confirm there are no direct dependencies."))
 
     # Platform facts cannot be proved locally.
     for control, msg in [
@@ -152,6 +353,10 @@ def findings(state: dict, root: Path = ROOT) -> list[Finding]:
         ("OSPS-AC-02.01", "Collaborator least-privilege defaults must be verified on the platform."),
         ("OSPS-AC-03.01", "Primary-branch direct-commit protection must be verified via repository rules/branch protection."),
         ("OSPS-AC-03.02", "Primary-branch deletion protection must be verified on the platform."),
+        ("OSPS-GV-02.01", "Confirm that Issues or Discussions are open to the public."),
+        ("OSPS-QA-01.01", "Confirm that the repository is publicly readable."),
+        ("OSPS-QA-01.02", "Confirm that the change history is publicly readable."),
+        ("OSPS-QA-04.01", "If the project spans several repositories, confirm that the documentation lists them."),
     ]:
         f.append(Finding(UNKNOWN, control, msg))
 
@@ -171,17 +376,22 @@ def findings(state: dict, root: Path = ROOT) -> list[Finding]:
         basic_usage_ok = readme.exists() and "STATUS: NOT_RELEASED" not in readme.read_text(encoding="utf-8", errors="replace")
         f.append(Finding(PASS if basic_usage_ok else GAP, "OSPS-DO-01.01", "Basic user guidance updated." if basic_usage_ok else "First release observed: replace bootstrap usage placeholder with real basic user guidance."))
         f.append(Finding(PASS if not contains_placeholder(release_doc) else GAP, "RELEASE-DOC-ADAPTER", "Release documentation placeholders cleared." if not contains_placeholder(release_doc) else "First release observed: complete docs/RELEASE.md for applicable release-conditioned controls."))
+        defects_ok = "defect reporting" in read_text(readme).lower() or (
+            "defect reporting" in read_text(release_doc).lower() and not contains_placeholder(release_doc))
+        f.append(Finding(PASS if defects_ok else GAP, "OSPS-DO-02.01", "Defect-reporting guide found." if defects_ok else "First release observed: document how to report defects under a 'Defect reporting' heading."))
+        f.append(Finding(license_status, "OSPS-LE-03.02", "The released source includes the license file." if license_status == PASS else license_msg))
+        f.append(Finding(UNKNOWN, "OSPS-LE-02.02", "Confirm that released assets use an OSI or FSF approved license."))
+        f.append(Finding(UNKNOWN, "OSPS-BR-03.02", "Confirm that releases are distributed only over authenticated channels."))
     else:
-        f.append(Finding(NA, "OSPS-DO-01.01", "Applies when the project has made a release."))
+        for control in ("OSPS-DO-01.01", "OSPS-DO-02.01", "OSPS-LE-02.02", "OSPS-LE-03.02", "OSPS-BR-03.02"):
+            f.append(Finding(NA, control, "Applies when the project has made a release."))
         f.append(Finding(NA, "RELEASE-DOC-ADAPTER", "Release-conditioned documentation not activated."))
 
     # Level 2/3 local checks.
     if level >= 2:
         workflow = root/".github"/"workflows"/"verify.yml"
         f.append(Finding(PASS if workflow.exists() else GAP, "OSPS-QA-06.01", "CI verification workflow exists; hosted execution must still be observed." if workflow.exists() else "Level 2 target requires an automated test suite in CI before acceptance."))
-        security = (root/"SECURITY.md").read_text(encoding="utf-8", errors="replace") if (root/"SECURITY.md").exists() else ""
-        f.append(Finding(GAP if "PRIVATE_REPORTING_CHANNEL_NOT_CONFIGURED" in security else PASS,
-                         "OSPS-VM-03.01", "Configure a real private vulnerability-reporting channel." if "PRIVATE_REPORTING_CHANNEL_NOT_CONFIGURED" in security else "Private vulnerability-reporting procedure is documented."))
+        f.append(Finding(contact_status, "OSPS-VM-03.01", contact_msg))
     else:
         f.append(Finding(NA, "OSPS-QA-06.01", "Local adapter activates this check at OSPS target Level 2+."))
         f.append(Finding(NA, "OSPS-VM-03.01", "Control applies to OSPS Level 2+."))
@@ -235,6 +445,7 @@ def main(argv=None) -> int:
     reassess = [x for x in fs if x.status == REASSESS]
     print("---")
     print(f"LOCAL_GAPS={len(gaps)}")
+    print(f"NOT_VERIFIED_LOCALLY={sum(x.status == UNKNOWN for x in fs)} (UNKNOWN_EXTERNAL findings; confirm each one on the platform)")
     print(f"MATURITY_REASSESSMENT_SIGNALS={len(reassess)}")
     if not state["enforce_local_gaps"]:
         print("ENFORCEMENT=REPORT_ONLY (set policy/project-state.json enforce_local_gaps=true when bootstrap gates are ready)")

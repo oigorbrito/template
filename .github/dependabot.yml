@@ -1,5 +1,4 @@
-# Example only — not active until renamed to .github/dependabot.yml.
-# Keeps pinned GitHub Actions up to date regardless of project stack.
+# Weekly pull request that updates the pinned GitHub Actions. Nothing is merged automatically.
 # Add your stack's package-ecosystem (e.g. npm, pip, gomod, cargo, nuget) when needed.
 
 version: 2
@@ -8,3 +7,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      github-actions:
+        patterns: ["*"]

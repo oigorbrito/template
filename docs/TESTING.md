@@ -29,6 +29,19 @@ Remove-Item Env:GITHUB_REPOSITORY
 
 CI runs the same commands on Linux and on Windows (Windows PowerShell 5.1). macOS is not tested.
 
+## Secret scanning
+
+The `secrets` job in `.github/workflows/verify.yml` scans the whole Git history with gitleaks and must pass before a merge. It runs after the push, so it detects a secret but does not stop it from reaching GitHub; *Push protection* in the repository settings does that for the secret types GitHub recognizes. Revoke any secret that was pushed: deleting it from the files is not enough.
+
+To run the same scan locally (requires Go):
+
+```bash
+go install github.com/zricethezav/gitleaks/v8@v8.30.1
+gitleaks git --redact --verbose .
+```
+
+For a confirmed false positive, add the reported fingerprint to a `.gitleaksignore` file. Dependabot updates the pinned GitHub Actions but not the gitleaks version, which is updated by hand in the workflow and here.
+
 ## Maturity trigger
 
 - OSPS Level 2: automated tests must be run by CI before a change is accepted when required by the applicable control.
