@@ -18,10 +18,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from language import DEFAULT_LANGUAGE, LANGUAGES, _  # noqa: E402
+from language import _  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE_FILE = ROOT / "policy" / "project-state.json"
+SCHEMA_FILE = ROOT / "policy" / "project-state.schema.json"
 
 PASS = "PASS"  # noqa: S105 - a result label, not a password
 GAP = "GAP"
@@ -37,37 +38,55 @@ class Finding:
     message: str
 
 
+JSON_TYPES = {"string": str, "integer": int, "boolean": bool, "object": dict, "array": list, "null": type(None)}
+
+
+def schema_error(value: object, schema: dict, where: str = "") -> str:
+    """First violation of the JSON Schema keywords that project-state.schema.json uses, or ""."""
+    label = where or "project-state.json"
+    types = schema.get("type", [])
+    types = [types] if isinstance(types, str) else types
+    # Exact types, because Python treats True as the integer 1.
+    if types and type(value) not in [JSON_TYPES[t] for t in types]:
+        return _("{} must have the type {}").format(label, "/".join(types))
+    allowed = [schema["const"]] if "const" in schema else schema.get("enum")
+    if allowed is not None and not any(type(value) is type(x) and value == x for x in allowed):
+        return _("{} must be one of: {}").format(label, ", ".join(str(x) for x in allowed))
+    if isinstance(value, int) and not schema.get("minimum", value) <= value <= schema.get("maximum", value):
+        return _("{} is outside the allowed range").format(label)
+    if isinstance(value, (str, list)) and len(value) < schema.get("minLength", schema.get("minItems", 0)):
+        return _("{} must not be empty").format(label)
+    if isinstance(value, list) and "items" in schema:
+        for number, item in enumerate(value):
+            if error := schema_error(item, schema["items"], f"{where}[{number}]"):
+                return error
+    if isinstance(value, dict):
+        prefix = f"{where}." if where else ""
+        known = schema.get("properties", {})
+        for key in schema.get("required", []):
+            if key not in value:
+                return _("{} is missing").format(prefix + key)
+        for key, item in value.items():
+            if key in known:
+                if error := schema_error(item, known[key], prefix + key):
+                    return error
+            elif schema.get("additionalProperties") is False:
+                return _("{} is not a known field; check the spelling in policy/project-state.schema.json").format(prefix + key)
+    return ""
+
+
 def load_state(path: Path = STATE_FILE) -> dict:
+    """Read the state file; raise ValueError when it does not follow the schema.
+
+    A misspelled field or a text where a boolean belongs would otherwise look like a fact
+    that was never declared.
+    """
     data = json.loads(path.read_text(encoding="utf-8-sig"))
-    required = {
-        "schema_version": int,
-        "product_stage": str,
-        "osps_baseline_version": str,
-        "osps_target_level": int,
-        "project_kind": str,
-        "maintainers_count": int,
-        "consistent_users": str,
-        "release": dict,
-        "production_deployed": bool,
-        "enforce_local_gaps": bool,
-    }
-    # Optional, so state files written before the template had languages stay valid.
-    if data.get("language", DEFAULT_LANGUAGE) not in LANGUAGES:
-        raise ValueError(_("language must be one of: {}").format(", ".join(LANGUAGES)))
-    for key, typ in required.items():
-        if key not in data or not isinstance(data[key], typ):
-            raise ValueError(_("invalid project state: {} missing or wrong type").format(repr(key)))
-    if type(data["osps_target_level"]) is not int or data["osps_target_level"] not in (1, 2, 3):
-        raise ValueError(_("osps_target_level must be 1, 2, or 3"))
-    if data["osps_baseline_version"] != "2026.08.28":
-        raise ValueError(_("template mappings are pinned to OSPS Baseline 2026.08.28"))
-    if data["consistent_users"] not in {"unknown", "none", "small", "large"}:
-        raise ValueError(_("consistent_users must be unknown|none|small|large"))
-    # Optional, so state files written before this field existed stay valid.
-    commands = data.get("verify_commands", [])
-    if not (isinstance(commands, list) and all(
-            isinstance(c, list) and c and all(isinstance(x, str) and x for x in c) for c in commands)):
-        raise ValueError(_('verify_commands must be a list of commands, each one a list of texts, e.g. [["npm", "test"]]'))
+    error = schema_error(data, json.loads(SCHEMA_FILE.read_text(encoding="utf-8-sig")))
+    if error.startswith("verify_commands"):
+        error += ". " + _('verify_commands must be a list of commands, each one a list of texts, e.g. [["npm", "test"]]')
+    if error:
+        raise ValueError(_("invalid project state: {}").format(error))
     return data
 
 
@@ -124,12 +143,52 @@ COLOCATED_TEST_PATTERNS = ("*_test.*", "*.test.*", "*.spec.*", "*Test.*", "*Test
 HARNESS_TEST_FILES = frozenset({"test_agent_harness_config.py", "test_bootstrap.py", "test_harness.py", "test_language.py"})
 
 
-def source_files_present(root: Path = ROOT) -> bool:
-    for dirname in SOURCE_DIRS:
-        src = root / dirname
-        if src.exists() and any(p.is_file() and p.name != ".gitkeep" for p in src.rglob("*")):
-            return True
-    return False
+TEMPLATE_SCRIPTS = frozenset({
+    *(f"scripts/{name}.py" for name in ("bootstrap", "harness", "install-hooks", "language")),
+    *(f"scripts/tests/{name}" for name in HARNESS_TEST_FILES),
+})
+# Folders whose files do not implement the project; hidden folders are also skipped.
+SUPPORT_DIRS = frozenset({"docs", "policy", "template-i18n"})
+DEPENDENCY_DIRS = frozenset({"node_modules", "vendor", "venv", "__pycache__"})
+# Files with these suffixes are code in any folder.
+CODE_SUFFIXES = frozenset("""
+    .ada .adb .asm .bas .c .cc .clj .cljs .cob .cpp .cs .cu .cxx .d .dart .elm .erl .ex .exs .f .f90 .for .fs .gd .go
+    .groovy .h .hpp .hs .ino .ipynb .java .jl .js .jsx .kt .kts .lisp .lua .m .ml .mm .mjs .cjs .mts .cts .nim .pas .php
+    .pl .pm .prg .py .pyx .r .rb .rs .scala .sol .svelte .swift .ts .tsx .v .vb .vhd .vue .zig
+""".split())
+# Documentation, settings, data, and media; anything else is reported as unclear.
+INERT_SUFFIXES = frozenset("""
+    .md .txt .rst .adoc .pdf .json .jsonc .yml .yaml .toml .ini .cfg .conf .xml .lock .sum .mod .csv .tsv .example
+    .editorconfig .properties .sln .csproj .fsproj .png .jpg .jpeg .gif .svg .ico .webp .log .patch .cff .bib
+""".split())
+INERT_NAMES = frozenset({"license", "copying", "notice", "authors", "codeowners", "version", "changelog", "makefile",
+                         "dockerfile", "gemfile", "pipfile", "procfile", "setup.py", "conftest.py"})
+
+
+def project_files(root: Path) -> list[Path]:
+    """Versioned files; without Git, every file outside hidden and dependency folders."""
+    files = repository_files(root)
+    if files is None:
+        files = sorted(p for p in root.rglob("*") if p.is_file())
+    return [p for p in files if not any(part.startswith(".") or part in DEPENDENCY_DIRS for part in p.relative_to(root).parts)]
+
+
+def implementation_files(root: Path = ROOT) -> tuple[list[Path], list[Path]]:
+    """Files that are the project's code, and files that may or may not be."""
+    code: list[Path] = []
+    unclear: list[Path] = []
+    for path in project_files(root):
+        rel = path.relative_to(root)
+        folders, suffix = rel.parts[:-1], path.suffix.lower()
+        if folders and folders[0] in SOURCE_DIRS:
+            code.append(path)
+        elif rel.as_posix() in TEMPLATE_SCRIPTS or (folders and folders[0] in SUPPORT_DIRS) or set(folders) & set(TEST_DIRS):
+            continue
+        elif path.name.lower() in INERT_NAMES or ".config." in path.name or suffix in INERT_SUFFIXES:
+            continue
+        else:
+            (code if suffix in CODE_SUFFIXES else unclear).append(path)
+    return code, unclear
 
 
 LICENSE_PENDING_MARKER = "STATUS: LICENSE_TEXT_PENDING"
@@ -145,23 +204,10 @@ def recognized_license(root: Path = ROOT) -> bool:
 
 
 def project_test_files(root: Path = ROOT) -> list[Path]:
-    found: list[Path] = []
-    for dirname in TEST_DIRS:
-        tests_dir = root / dirname
-        if tests_dir.exists():
-            found.extend(p for p in tests_dir.rglob("*") if p.is_file() and p.name != ".gitkeep" and p.name not in HARNESS_TEST_FILES)
-    for dirname in SOURCE_DIRS:
-        src_dir = root / dirname
-        if src_dir.exists():
-            for pat in COLOCATED_TEST_PATTERNS:
-                found.extend(p for p in src_dir.rglob(pat) if p.is_file())
-    seen: set[Path] = set()
-    result: list[Path] = []
-    for p in found:
-        if p.name not in HARNESS_TEST_FILES and p not in seen:
-            seen.add(p)
-            result.append(p)
-    return result
+    return [p for p in project_files(root)
+            if p.name not in HARNESS_TEST_FILES
+            and (set(p.relative_to(root).parts[:-1]) & set(TEST_DIRS)
+                 or any(p.match(pattern) for pattern in COLOCATED_TEST_PATTERNS))]
 
 
 def resolve_program(program: str, root: Path = ROOT) -> str | None:
@@ -211,7 +257,10 @@ def project_test_finding(state: dict, root: Path, failure: str | None) -> Findin
     if commands:
         return Finding(PASS, control, _("Project test commands ran and succeeded: {}").format(
             "; ".join(" ".join(c) for c in commands)))
-    if not source_files_present(root):
+    code, unclear = implementation_files(root)
+    if not code and unclear:
+        return Finding(UNKNOWN, control, _("These files may be the project's implementation: {}. If so, declare the test command in verify_commands (see docs/TESTING.md).").format(listed(unclear, root)))
+    if not code:
         return Finding(NA, control, _("No project implementation observed yet."))
     if project_test_files(root):
         return Finding(GAP, control, _("Files in the test folders are not run by this harness; declare the test command in verify_commands (see docs/TESTING.md)."))
@@ -264,8 +313,17 @@ UNTRUSTED_CHECKOUT = re.compile(r"github\.event\.(?:pull_request\.head|workflow_
 SECRET_SCANNERS = re.compile(r"\b(?:gitleaks|betterleaks|trufflehog|detect-secrets|ggshield)\b", re.I)
 
 
+BRACKET_ACCESS = re.compile(r"""\[\s*(['"])([\w-]+)\1\s*\]""")
+
+
 def workflow_lines(path: Path) -> list[str]:
-    return [line for line in read_text(path).splitlines() if not line.lstrip().startswith("#")]
+    """Lines without comments, with github.event['x'] rewritten as the equivalent github.event.x."""
+    return [BRACKET_ACCESS.sub(r".\2", line) for line in read_text(path).splitlines() if not line.lstrip().startswith("#")]
+
+
+def local_actions(root: Path) -> list[Path]:
+    """Definitions of the composite actions kept in this repository."""
+    return sorted([p for name in ("action.yml", "action.yaml") for p in (root / name, *(root / ".github").rglob(name)) if p.is_file()])
 
 
 def script_lines(lines: list[str]) -> list[str]:
@@ -286,10 +344,11 @@ def script_lines(lines: list[str]) -> list[str]:
 def workflow_findings(root: Path) -> list[Finding]:
     folder = root / ".github" / "workflows"
     workflows = {p: workflow_lines(p) for p in sorted(folder.glob("*.y*ml"))} if folder.is_dir() else {}
-    if not workflows:
+    actions = {p: workflow_lines(p) for p in local_actions(root)}
+    if not workflows and not actions:
         return [Finding(NA, "OSPS-BR-01.01", _("No GitHub Actions workflow found.")),
                 Finding(NA, "OSPS-BR-01.03", _("No GitHub Actions workflow found."))]
-    injected = [p for p, lines in workflows.items() if any(UNTRUSTED_CONTEXT.search(x) for x in script_lines(lines))]
+    injected = [p for p, lines in {**workflows, **actions}.items() if any(UNTRUSTED_CONTEXT.search(x) for x in script_lines(lines))]
     privileged = [p for p, lines in workflows.items() if PRIVILEGED_TRIGGER.search("\n".join(lines))]
     exposed = [p for p in privileged if UNTRUSTED_CHECKOUT.search("\n".join(workflows[p]))]
     result = [Finding(GAP, "OSPS-BR-01.01", _("Untrusted input is expanded inside a script; pass it through env: instead: {}").format(listed(injected, root)))
@@ -378,7 +437,7 @@ MANIFESTS = ("package.json", "pyproject.toml", "requirements*.txt", "setup.py", 
 
 SECURITY_PLACEHOLDER = "PRIVATE_REPORTING_CHANNEL_NOT_CONFIGURED"
 GITHUB_PRIVATE_REPORT = "/security/advisories/new"
-CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|https://\S+")
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 
 
 def security_contact(root: Path) -> tuple[str, str]:
@@ -390,8 +449,10 @@ def security_contact(root: Path) -> tuple[str, str]:
         return GAP, _("SECURITY.md has no security contact yet.")
     if GITHUB_PRIVATE_REPORT in text:
         return UNKNOWN, _("SECURITY.md uses GitHub private reporting; confirm it is enabled in Settings > Advanced Security.")
-    if CONTACT.search(text):
+    if EMAIL.search(text):
         return PASS, _("SECURITY.md names a security contact.")
+    if "https://" in text:
+        return UNKNOWN, _("SECURITY.md has a link but no e-mail address; confirm that the link is a channel for reporting vulnerabilities.")
     return GAP, _("SECURITY.md names no e-mail address or reporting link.")
 
 
@@ -434,7 +495,7 @@ def findings(state: dict, root: Path = ROOT, test_failure: str | None = None) ->
                 if INSECURE_URL.search(read_text(p))]
     f.append(Finding(GAP if insecure else PASS, "OSPS-BR-03.01",
                      _("Unencrypted links found; use https: {}").format(listed(insecure, root)) if insecure else _("Project documents link only to encrypted addresses.")))
-    if not source_files_present(root):
+    if not any(implementation_files(root)):
         f.append(Finding(NA, "OSPS-QA-02.01", _("No project implementation observed yet.")))
     elif any(p.match(pattern) for p in files or [] for pattern in MANIFESTS):
         f.append(Finding(PASS, "OSPS-QA-02.01", _("Dependency manifest found.")))

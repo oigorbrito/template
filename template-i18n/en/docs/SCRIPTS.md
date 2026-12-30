@@ -21,11 +21,11 @@ Exit codes:
 
 - `0`: the report was produced. There may be a `GAP`, because the default is only to report.
 - `1`: a project test failed, or there is a `GAP` in the mode that enforces them.
-- `2`: `policy/project-state.json` is missing or invalid.
+- `2`: `policy/project-state.json` is missing or does not follow the schema: an unknown, missing, or wrongly typed field. The message says which.
 
 ## bootstrap.py
 
-Sets up a newly created project: language, name, description, and license. Then it runs `harness.py`, shows a summary of the result, and lists the next steps, including Git's name and e-mail settings if they are missing. It asks for whatever the options do not provide.
+Sets up a newly created project: language, name, description, and license. Then it runs `harness.py`, shows a summary of the result, and lists the next steps, including Git's name and e-mail settings if they are missing and the protection of the main branch on GitHub. It asks for whatever the options do not provide.
 
 ```bash
 python scripts/bootstrap.py
@@ -43,13 +43,13 @@ Exit code: the `harness.py` code. If it fails, the full report is shown instead 
 
 ## install-hooks.py
 
-Installs in `.git/hooks/pre-push` a hook that runs `harness.py --strict` before each push and stops it if there is any `GAP`. It does not run the project tests; CI does. To push anyway in a justified case, use `git push --no-verify`. Anyone who installed the hook before this version must install it again. It replaces an existing `pre-push` hook and has no options.
+Installs in the repository's hooks folder (`.git/hooks`) a `pre-push` hook that runs `harness.py --strict` before each push and stops it if there is any `GAP`. It does not run the project tests; CI does. To push anyway in a justified case, use `git push --no-verify`. Anyone who installed the hook before this version must install it again. An existing `pre-push` hook is kept as `pre-push.backup` and no longer runs. The script has no options.
 
 ```bash
 python scripts/install-hooks.py
 ```
 
-Exit codes: `0` if installed; `1` if the folder is not a Git repository. To uninstall it, delete `.git/hooks/pre-push`.
+Exit codes: `0` if installed; `1` if the folder is not the root of a Git repository or if `core.hooksPath` points to another folder. In that case nothing is written, because that folder may serve other repositories, and the script shows the command to add there. To uninstall it, delete `.git/hooks/pre-push`.
 
 ## language.py
 

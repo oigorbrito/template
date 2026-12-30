@@ -49,7 +49,7 @@ Or complete these steps manually (the documents then stay in Portuguese):
 2. Before the first release or before the project goes online, replace the template's MIT license in `LICENSE` with your own (see `LICENSE-SELECT.md`).
 3. Update `policy/project-state.json` with observable facts only.
 4. Implement the project (e.g., in `src/`, `app/`, or `lib/`) and stack-specific tests (in `tests/` or equivalent), and declare the test command in `verify_commands` (see `docs/TESTING.md`).
-5. Configure GitHub Repository Rules / branch protection outside the repository.
+5. Protect the main branch on GitHub, in *Settings > Rules > Rulesets*; GitHub does not copy these rules from the template. Without them, a change can enter even with failing tests. `bootstrap.py` shows the link for your repository and the options to select. In a private repository, GitHub enforces the rules only on paid plans.
 6. In a public repository, open *Settings > Advanced Security*, enable *Private vulnerability reporting* (used by `SECURITY.md`), and confirm that *Secret Protection* and *Push protection* are on. GitHub does not copy these settings from the template. In a private repository, put a contact e-mail in `SECURITY.md` instead of the reporting link.
 7. Enable OpenSSF Scorecard using `.github/workflows/scorecard.yml.example` after pinning every action to an exact commit SHA.
 

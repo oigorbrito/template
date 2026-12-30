@@ -24,7 +24,7 @@ O verificador reconhece estes gatilhos observáveis:
 2. **Número de mantenedores mudou** — usado para sugerir reavaliação, não promoção automática.
 3. **Nível alvo da OSPS mudou** — ativa os controles correspondentes que podem ser verificados localmente.
 4. **Projeto disponível para outras pessoas** — um lançamento, ou `production_deployed=true` no arquivo de estado (use quando o projeto ficar disponível online). Só então uma licença ausente ou provisória vira `GAP`. Esta é uma escolha local para projetos usados só na máquina de quem os criou: a própria OSPS espera uma licença em qualquer projeto de código aberto ativo, então adicione uma antes disso se o repositório for público.
-5. **Implementação do projeto presente** — os testes do projeto precisam existir e estar declarados em `verify_commands`; o resultado só é `PASS` quando eles rodam e passam.
+5. **Implementação do projeto presente** — arquivos de código em qualquer pasta, reconhecidos pela extensão. Se só houver arquivos que o verificador não sabe classificar, o resultado é `UNKNOWN_EXTERNAL`. Os testes do projeto precisam existir e estar declarados em `verify_commands`; o resultado só é `PASS` quando eles rodam e passam.
 
 ## Regra de transição de estado
 

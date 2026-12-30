@@ -21,11 +21,11 @@ Códigos de saída:
 
 - `0`: o relatório foi gerado. Pode haver `GAP`, porque o padrão é só informar.
 - `1`: um teste do projeto falhou, ou há `GAP` no modo que os exige.
-- `2`: `policy/project-state.json` está ausente ou inválido.
+- `2`: `policy/project-state.json` está ausente ou não segue o esquema: campo desconhecido, ausente ou de tipo errado. A mensagem diz qual.
 
 ## bootstrap.py
 
-Configura um projeto recém-criado: idioma, nome, descrição e licença. Depois roda o `harness.py`, mostra um resumo do resultado e lista os próximos passos, com a configuração de nome e e-mail do Git se ela faltar. Pergunta o que não for informado nas opções.
+Configura um projeto recém-criado: idioma, nome, descrição e licença. Depois roda o `harness.py`, mostra um resumo do resultado e lista os próximos passos, com a configuração de nome e e-mail do Git se ela faltar e a proteção da branch principal no GitHub. Pergunta o que não for informado nas opções.
 
 ```bash
 python scripts/bootstrap.py
@@ -43,13 +43,13 @@ Código de saída: o do `harness.py`. Se ele falhar, o relatório completo apare
 
 ## install-hooks.py
 
-Instala em `.git/hooks/pre-push` um hook que roda `harness.py --strict` antes de cada push e o impede se houver algum `GAP`. Ele não roda os testes do projeto; o CI faz isso. Para enviar mesmo assim em um caso justificado, use `git push --no-verify`. Quem instalou o hook antes desta versão precisa instalar de novo. Ele substitui um hook `pre-push` que já exista e não tem opções.
+Instala, na pasta de hooks do repositório (`.git/hooks`), um hook `pre-push` que roda `harness.py --strict` antes de cada push e o impede se houver algum `GAP`. Ele não roda os testes do projeto; o CI faz isso. Para enviar mesmo assim em um caso justificado, use `git push --no-verify`. Quem instalou o hook antes desta versão precisa instalar de novo. Um hook `pre-push` que já exista é guardado como `pre-push.backup` e deixa de rodar. O script não tem opções.
 
 ```bash
 python scripts/install-hooks.py
 ```
 
-Códigos de saída: `0` se instalou; `1` se a pasta não for um repositório Git. Para desinstalar, apague `.git/hooks/pre-push`.
+Códigos de saída: `0` se instalou; `1` se a pasta não for a raiz de um repositório Git ou se `core.hooksPath` apontar para outra pasta. Nesse caso nada é gravado, porque ela pode servir a outros repositórios, e o script mostra o comando a adicionar lá. Para desinstalar, apague `.git/hooks/pre-push`.
 
 ## language.py
 
