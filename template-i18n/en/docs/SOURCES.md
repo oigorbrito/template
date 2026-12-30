@@ -15,7 +15,7 @@ Used for: maturity levels; contribution guidance; license location; dependency t
 - https://github.com/ossf/scorecard
 - https://github.com/ossf/scorecard-action
 
-Used for: recurring automated evaluation of repository security health. The provided workflow is an example and must be pinned/configured before being enabled.
+Used for: recurring automated evaluation of repository security health. It is optional; use the official workflow. It does not replace the harness: in version 5.7.0, OpenSSF itself reports full coverage of 4 of the 24 OSPS Level 1 requirements.
 
 ## NIST SSDF
 
@@ -76,11 +76,28 @@ Also used for: private vulnerability reporting and Dependabot configuration.
 ## Agent tools
 
 - https://code.claude.com/docs/en/permissions
-- https://code.claude.com/docs/en/skills
-- https://learn.chatgpt.com/docs/build-skills
-- https://geminicli.com/docs/cli/skills/
 
-Used for: where each tool looks for skills and how to keep Claude Code from reading secrets. Codex and Gemini CLI read `.agents/skills/`; Claude Code reads `.claude/skills/` and ignores a `.claudeignore` file. `.claude/settings.json` blocks only files that usually hold secrets: blocking folders such as `build/` would also prevent editing code in a folder with that name. The block applies to Claude Code's file tools and is not a barrier against every program.
+Used for: how to keep Claude Code from reading secrets. It ignores a `.claudeignore` file. `.claude/settings.json` blocks only files that usually hold secrets: blocking folders such as `build/` would also prevent editing code in a folder with that name. The block applies to Claude Code's file tools and is not a barrier against every program.
+
+## Skills
+
+- https://arxiv.org/html/2602.12670
+- https://bartlomiejkrupa.dev/articles/does-superpowers-beat-no-plugin/
+
+Used for: not shipping skills. SkillsBench measured +4.5 points in software engineering, the smallest gain of any area, and no average gain for skills written by the model itself. In 192 runs with small tasks, the superpowers package had only one clear gain. The skills this template used to ship were never measured.
+
+## zizmor
+
+- https://docs.zizmor.sh/
+- https://arxiv.org/html/2601.14455
+
+Used for: security analysis of the workflows in CI, instead of the harness's own rules. In a comparison on 2026-12-30 with three planted injections, the harness wrongly approved one and zizmor reported all three. The study compares nine analyzers: zizmor has the broadest coverage but mixes in low-confidence findings, so only high severity blocks.
+
+## pre-commit
+
+- https://pre-commit.com/
+
+Used for: scanning for secrets before the commit, instead of a custom hook installer.
 
 ## Gitleaks
 

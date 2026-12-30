@@ -52,11 +52,6 @@ class MessageTests(unittest.TestCase):
                 for edge in (r"^\s*", r"\s*$"):
                     self.assertEqual(re.search(edge, portuguese).group(), re.search(edge, english).group())
 
-    def test_hook_messages_are_ascii(self):
-        for _line, argument in messages(SCRIPTS / "install-hooks.py"):
-            if "{}" not in argument.value:
-                self.assertTrue(language.catalog()[argument.value].isascii(), argument.value)
-
     def test_every_finding_is_translated(self):
         state = json.loads((ROOT / "policy" / "project-state.json").read_text(encoding="utf-8"))
         state.update(maintainers_count=2, consistent_users="large")

@@ -1,0 +1,7 @@
+# Opcional / Optional: python -m pip install pre-commit && python -m pre_commit install
+# Same gitleaks version as .github/workflows/verify.yml; see docs/TESTING.md.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 8d1f98c7967eb1e79cb44ac6241a124e145d2165 # v8.30.1
+    hooks:
+      - id: gitleaks

@@ -245,9 +245,7 @@ def print_next_steps(url: str | None) -> None:
         steps.append([
             _("Protect the main branch after the first push; without this, a change can enter it even with failing tests:"),
             f"     https://github.com/{repository}/settings/rules",
-            _("     Choose New ruleset > New branch ruleset, type a name, and set Enforcement status to Active."),
-            _("     In Target branches, add a target and include the default branch."),
-            _("     Select Restrict deletions, Block force pushes, Require a pull request before merging, and Require status checks to pass before merging; in the last one, add the check named verify. Then click Create."),
+            _("     Choose New ruleset > Import a ruleset, pick the file .github/rulesets/protect-default-branch.json from the project folder, and click Create."),
             _("     Private repository: GitHub enforces these rules only on paid plans."),
         ])
     if steps:

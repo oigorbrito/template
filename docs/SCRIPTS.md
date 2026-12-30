@@ -41,16 +41,6 @@ Altera `README.md`, `LICENSE`, `policy/project-state.json` e os documentos tradu
 
 Código de saída: o do `harness.py`. Se ele falhar, o relatório completo aparece no lugar do resumo.
 
-## install-hooks.py
-
-Instala, na pasta de hooks do repositório (`.git/hooks`), um hook `pre-push` que roda `harness.py --strict` antes de cada push e o impede se houver algum `GAP`. Ele não roda os testes do projeto; o CI faz isso. Para enviar mesmo assim em um caso justificado, use `git push --no-verify`. Quem instalou o hook antes desta versão precisa instalar de novo. Um hook `pre-push` que já exista é guardado como `pre-push.backup` e deixa de rodar. O script não tem opções.
-
-```bash
-python scripts/install-hooks.py
-```
-
-Códigos de saída: `0` se instalou; `1` se a pasta não for a raiz de um repositório Git ou se `core.hooksPath` apontar para outra pasta. Nesse caso nada é gravado, porque ela pode servir a outros repositórios, e o script mostra o comando a adicionar lá. Para desinstalar, apague `.git/hooks/pre-push`.
-
 ## language.py
 
 Serve só para manter as traduções do próprio template. Em um projeto já configurado, não há o que conferir.

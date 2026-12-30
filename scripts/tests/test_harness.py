@@ -146,36 +146,22 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual(self.status(root, "OSPS-QA-05.01"), h.GAP)
             self.assertEqual(self.status(root, "OSPS-QA-05.02"), h.GAP)
 
-    def test_workflow_risks(self):
-        step = "jobs:\n  a:\n    steps:\n"
-        head = "        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n"
+    def test_workflow_analysis_is_left_to_the_analyzer(self):
+        action = {".github/actions/x/action.yml": "runs:\n  using: composite\n"}
         cases = (
-            ("on: push\n" + step + "      - run: echo ok\n", h.PASS, h.PASS),
-            ("on: push\n" + step + '      - run: echo "${{ github.event.pull_request.title }}"\n', h.GAP, h.PASS),
-            ("on: push\n" + step + "      - run: echo ${{ github.event.issue['title'] }}\n", h.GAP, h.PASS),
-            ("on: push\n" + step + '      - run: echo ${{ github["head_ref"] }}\n', h.GAP, h.PASS),
-            ("on: push\n" + step + "      - run: |\n          echo one\n          echo ${{ github.head_ref }}\n", h.GAP, h.PASS),
-            ("on: push\n" + step + "      - env:\n          T: ${{ github.event.issue.title }}\n        run: echo \"$T\"\n", h.PASS, h.PASS),
-            ("on: push\n" + step + "      - run: echo ${{ github.event.pull_request.number }}\n", h.PASS, h.PASS),
-            ("# never use pull_request_target\non: push\n", h.PASS, h.PASS),
-            ("on: pull_request_target\n" + step + "      - run: echo ok\n", h.PASS, h.UNKNOWN),
-            ("on: pull_request_target\n" + step + "      - uses: actions/checkout@v4\n" + head, h.PASS, h.GAP),
+            ({}, h.NA),
+            ({".github/workflows/ci.yml": "on: push\njobs: {}\n"}, h.GAP),
+            ({".github/workflows/ci.yml": "# zizmor\non: push\n"}, h.GAP),
+            (action, h.GAP),
+            ({"action.yaml": "runs: {}\n"}, h.GAP),
+            # The analyzer's name in a workflow does not prove that it ran.
+            ({**action, ".github/workflows/ci.yml": "jobs:\n  s:\n    steps:\n      - run: zizmor .\n"}, h.UNKNOWN),
         )
-        for text, injection, privilege in cases:
-            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmpdir:
-                root = self.git_project(tmpdir, {".github/workflows/ci.yml": text})
-                self.assertEqual(self.status(root, "OSPS-BR-01.01"), injection)
-                self.assertEqual(self.status(root, "OSPS-BR-01.03"), privilege)
-
-    def test_injection_in_a_local_action(self):
-        action = "runs:\n  using: composite\n  steps:\n    - run: echo {}\n      shell: bash\n"
-        workflow = {".github/workflows/ci.yml": "on: push\njobs: {}\n"}
-        for name in (".github/actions/x/action.yml", "action.yaml"):
-            for others in ({}, workflow):
-                for value, expected in (("${{ github.event.issue.title }}", h.GAP), ("ok", h.PASS)):
-                    with self.subTest(name=name, value=value, others=others), tempfile.TemporaryDirectory() as tmpdir:
-                        root = self.git_project(tmpdir, {**others, name: action.format(value)})
-                        self.assertEqual(self.status(root, "OSPS-BR-01.01"), expected)
+        for files, expected in cases:
+            with self.subTest(files=files), tempfile.TemporaryDirectory() as tmpdir:
+                root = self.git_project(tmpdir, files)
+                for control in ("OSPS-BR-01.01", "OSPS-BR-01.03"):
+                    self.assertEqual(self.status(root, control), expected)
 
     def test_license_links_and_dependencies(self):
         cases = (

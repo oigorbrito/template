@@ -59,7 +59,23 @@ go install github.com/zricethezav/gitleaks/v8@v8.30.1
 gitleaks git --redact --verbose .
 ```
 
-For a confirmed false positive, add the reported fingerprint to a `.gitleaksignore` file. Dependabot updates the pinned GitHub Actions but not the gitleaks, jscpd, and Ruff versions, which are updated by hand in the workflow and here.
+For a confirmed false positive, add the reported fingerprint to a `.gitleaksignore` file. Dependabot updates the pinned GitHub Actions but not the gitleaks, zizmor, jscpd, and Ruff versions, which are updated by hand in the workflow and here. The gitleaks version is also in `.pre-commit-config.yaml`.
+
+To stop the secret before the commit, on your computer, install [pre-commit](https://pre-commit.com/) once per copy of the repository:
+
+```bash
+python -m pip install pre-commit
+python -m pre_commit install
+```
+
+## Workflow security
+
+The `workflow-security` job analyzes the workflows with [zizmor](https://docs.zizmor.sh/) and must pass before a merge. Only high-severity findings block. In `.github/zizmor.yml`, GitHub's own actions may use a tag, such as `actions/checkout@v7`; third-party ones need the commit SHA, because someone else can move a tag. To run it locally:
+
+```bash
+python -m pip install zizmor==1.34.0
+zizmor --offline --min-severity high .
+```
 
 ## Code style and security
 
