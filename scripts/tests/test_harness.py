@@ -108,6 +108,7 @@ class HarnessTests(unittest.TestCase):
             ("Please be careful.", h.GAP),
             ("[Report](../../security/advisories/new)", h.UNKNOWN),
             ("Write to security@example.org.", h.PASS),
+            ("See https://example.org/logo.png", h.UNKNOWN),
         )
         for text, expected in cases:
             with self.subTest(text=text), tempfile.TemporaryDirectory() as tmpdir:
@@ -151,6 +152,8 @@ class HarnessTests(unittest.TestCase):
         cases = (
             ("on: push\n" + step + "      - run: echo ok\n", h.PASS, h.PASS),
             ("on: push\n" + step + '      - run: echo "${{ github.event.pull_request.title }}"\n', h.GAP, h.PASS),
+            ("on: push\n" + step + "      - run: echo ${{ github.event.issue['title'] }}\n", h.GAP, h.PASS),
+            ("on: push\n" + step + '      - run: echo ${{ github["head_ref"] }}\n', h.GAP, h.PASS),
             ("on: push\n" + step + "      - run: |\n          echo one\n          echo ${{ github.head_ref }}\n", h.GAP, h.PASS),
             ("on: push\n" + step + "      - env:\n          T: ${{ github.event.issue.title }}\n        run: echo \"$T\"\n", h.PASS, h.PASS),
             ("on: push\n" + step + "      - run: echo ${{ github.event.pull_request.number }}\n", h.PASS, h.PASS),
@@ -163,6 +166,16 @@ class HarnessTests(unittest.TestCase):
                 root = self.git_project(tmpdir, {".github/workflows/ci.yml": text})
                 self.assertEqual(self.status(root, "OSPS-BR-01.01"), injection)
                 self.assertEqual(self.status(root, "OSPS-BR-01.03"), privilege)
+
+    def test_injection_in_a_local_action(self):
+        action = "runs:\n  using: composite\n  steps:\n    - run: echo {}\n      shell: bash\n"
+        workflow = {".github/workflows/ci.yml": "on: push\njobs: {}\n"}
+        for name in (".github/actions/x/action.yml", "action.yaml"):
+            for others in ({}, workflow):
+                for value, expected in (("${{ github.event.issue.title }}", h.GAP), ("ok", h.PASS)):
+                    with self.subTest(name=name, value=value, others=others), tempfile.TemporaryDirectory() as tmpdir:
+                        root = self.git_project(tmpdir, {**others, name: action.format(value)})
+                        self.assertEqual(self.status(root, "OSPS-BR-01.01"), expected)
 
     def test_license_links_and_dependencies(self):
         cases = (
@@ -265,6 +278,7 @@ class HarnessTests(unittest.TestCase):
                 state = {**self.base_state(), "enforce_local_gaps": False,
                          "verify_commands": [["python", "-c", f"raise SystemExit({code})"]]}
                 (Path(tmpdir) / "policy").mkdir()
+                (Path(tmpdir) / "policy" / h.SCHEMA_FILE.name).write_bytes(h.SCHEMA_FILE.read_bytes())
                 (Path(tmpdir) / "policy" / "project-state.json").write_text(json.dumps(state), encoding="utf-8")
 
                 def run(*args, scripts=scripts):
@@ -293,13 +307,79 @@ class HarnessTests(unittest.TestCase):
             self.git_project(tmpdir, {".github/workflows/verify.yml": "name: x\n"})
             self.assertEqual(self.status(root, "OSPS-QA-06.01", osps_target_level=2), h.UNKNOWN)
 
-    def test_agnostic_source_detection(self):
+    def test_code_is_found_in_any_folder_and_language(self):
+        cases = (
+            *((name, h.GAP) for name in (
+                "src/index.js", "main.go", "index.js", "Program.cs", "myapp/__init__.py", "backend/main.py",
+                "Sources/App/main.swift", "cmd/main.go", "src/data.xyz", "scripts/job.py", "Main.PY")),
+            # Too ambiguous to demand tests, but never reported as "nothing here yet".
+            *((name, h.UNKNOWN) for name in ("index.html", "deploy.sh", "main.unknownlang", "tool")),
+            *((name, h.NA) for name in (
+                "README.md", "package.json", "Makefile", "docs/conf.py", ".github/x.js", "vite.config.js",
+                "scripts/harness.py", "scripts/tests/test_harness.py", "tests/a.py", "backend/tests/a.py")),
+        )
+        for git in (True, False):
+            for name, expected in cases:
+                with self.subTest(name=name, git=git), tempfile.TemporaryDirectory() as tmpdir:
+                    root = self.git_project(tmpdir, {name: "x"})
+                    if not git:
+                        (root / ".git").rename(root / ".not-git")
+                    self.assertEqual(self.status(root, "DORA-CI-ADAPTER"), expected)
+                    if expected == h.NA:
+                        self.assertEqual(self.status(root, "OSPS-QA-02.01"), h.NA)
+                    else:
+                        self.assertNotEqual(self.status(root, "OSPS-QA-02.01"), h.NA)
+
+    def test_ignored_files_are_not_the_project(self):
         with tempfile.TemporaryDirectory() as tmpdir:
-            tmp = Path(tmpdir)
-            self.assertFalse(h.source_files_present(tmp))
-            (tmp / "cmd").mkdir()
-            (tmp / "cmd" / "main.go").write_text("package main", encoding="utf-8")
-            self.assertTrue(h.source_files_present(tmp))
+            root = self.git_project(tmpdir, {"build/out.js": "1", ".gitignore": "build/\n", "node_modules/a/a.js": "1"})
+            self.assertEqual(self.status(root, "DORA-CI-ADAPTER"), h.NA)
+
+    def test_the_template_alone_has_no_implementation(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            for name in h.TEMPLATE_SCRIPTS:
+                self.assertTrue((ROOT / name).is_file(), name)
+            root = self.git_project(tmpdir, {name: "x" for name in h.TEMPLATE_SCRIPTS})
+            self.assertEqual(h.implementation_files(root), ([], []))
+
+    def test_state_file_must_follow_the_schema(self):
+        def change(**changes):
+            return {**self.base_state(), **changes}
+
+        release = self.base_state()["release"]
+        missing = self.base_state()
+        del missing["product_stage"]
+        cases = (
+            (change(release={**release, "made": "true"}), "release.made"),
+            (change(release={"made": True}), "release.version"),
+            (change(verify_comands=[["false"]]), "verify_comands"),
+            (change(maintainers_count=True), "maintainers_count"),
+            (change(maintainers_count=-1), "maintainers_count"),
+            (change(project_kind="other"), "project_kind"),
+            (change(schema_version=2), "schema_version"),
+            (missing, "product_stage"),
+            ([], "project-state.json"),
+        )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "state.json"
+            for state, field in cases:
+                with self.subTest(field=field):
+                    path.write_text(json.dumps(state), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, field.replace(".", r"\.")):
+                        h.load_state(path)
+            path.write_text(json.dumps(self.base_state()), encoding="utf-8")
+            h.load_state(path)
+
+    def test_the_schema_uses_only_keywords_that_the_harness_checks(self):
+        checked = {"type", "const", "enum", "minimum", "maximum", "minLength", "minItems", "items", "required",
+                   "properties", "additionalProperties", "description", "title", "$schema"}
+
+        def walk(schema):
+            self.assertLessEqual(set(schema), checked)
+            for child in (*schema.get("properties", {}).values(), *([schema["items"]] if "items" in schema else [])):
+                walk(child)
+
+        walk(json.loads(h.SCHEMA_FILE.read_text(encoding="utf-8")))
 
     def test_level_three_testing_doc_check(self):
         s = self.base_state()

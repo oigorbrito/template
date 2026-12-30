@@ -42,6 +42,8 @@ class BootstrapTests(unittest.TestCase):
         # The project's own code can have gaps of its own, which are not what these tests check.
         for dirname in (*harness.SOURCE_DIRS, *harness.TEST_DIRS):
             shutil.rmtree(project / dirname, ignore_errors=True)
+        for path in (p for group in harness.implementation_files(project) for p in group):
+            path.unlink()
         # Start from template content even when this runs in a bootstrapped project.
         # TemplateContentTests keeps these fixtures honest against the real files.
         if TEMPLATE_TITLE not in (project / "README.md").read_text(encoding="utf-8"):
@@ -214,6 +216,49 @@ class BootstrapTests(unittest.TestCase):
             self.assertTrue(hook.exists())
             (project / ".git").rename(project / "not-git")
             self.assertEqual(subprocess.run(command, env=env, capture_output=True).returncode, 1)
+
+    def test_hook_installer_keeps_an_existing_hook(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            command = [sys.executable, str(project / "scripts" / "install-hooks.py")]
+            hooks = project / ".git" / "hooks"
+            hooks.mkdir(exist_ok=True)
+            for content, backup in ((b"#!/bin/sh\necho one\n", "pre-push.backup"), (b"#!/bin/sh\necho two\n", "pre-push.backup2")):
+                (hooks / "pre-push").write_bytes(content)
+                # The second run finds its own hook, which needs no backup.
+                for _run in range(2):
+                    self.assertEqual(subprocess.run(command, env=env, capture_output=True).returncode, 0)
+                self.assertEqual((hooks / backup).read_bytes(), content)
+                self.assertIn(b"harness.py --strict", (hooks / "pre-push").read_bytes())
+            self.assertEqual(len(list(hooks.glob("pre-push.backup*"))), 2)
+
+    def test_hook_installer_does_not_claim_success_when_git_uses_another_folder(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            shared = Path(tmpdir) / "shared"
+            shared.mkdir()
+            subprocess.run(["git", "config", "core.hooksPath", str(shared)], cwd=project, env=env, check=True)
+            result = subprocess.run([sys.executable, str(project / "scripts" / "install-hooks.py")], env=env, capture_output=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(b"core.hooksPath", result.stdout)
+            self.assertEqual(list(shared.iterdir()), [])
+            self.assertFalse((project / ".git" / "hooks" / "pre-push").exists())
+
+    def test_hook_installer_works_in_a_worktree(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+
+            def git(*args):
+                subprocess.run(["git", "-c", "user.name=T", "-c", "user.email=t@example.invalid", *args],
+                               cwd=project, env=env, check=True, capture_output=True)
+
+            git("add", "-A")
+            git("commit", "-qm", "init")
+            worktree = Path(tmpdir) / "worktree"
+            git("worktree", "add", "-q", str(worktree))
+            result = subprocess.run([sys.executable, str(worktree / "scripts" / "install-hooks.py")], env=env, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue((project / ".git" / "hooks" / "pre-push").is_file())
 
     def test_apache_license_is_written_in_full(self):
         with tempfile.TemporaryDirectory() as tmpdir:
