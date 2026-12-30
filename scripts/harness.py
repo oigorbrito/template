@@ -32,7 +32,7 @@ class Finding:
 
 
 def load_state(path: Path = STATE_FILE) -> dict:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
     required = {
         "schema_version": int,
         "product_stage": str,
@@ -61,7 +61,7 @@ def git_tags(root: Path = ROOT) -> list[str]:
     try:
         cp = subprocess.run(
             ["git", "tag", "--list"], cwd=root, check=False,
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
         )
     except OSError:
         return []
@@ -98,6 +98,14 @@ def source_files_present(root: Path = ROOT) -> bool:
     return False
 
 
+LICENSE_PENDING_MARKER = "STATUS: LICENSE_TEXT_PENDING"
+
+
+def license_text_pending(root: Path = ROOT) -> bool:
+    path = root / "LICENSE"
+    return path.is_file() and LICENSE_PENDING_MARKER in path.read_text(encoding="utf-8", errors="replace")
+
+
 def recognized_license(root: Path = ROOT) -> bool:
     return any((root / name).exists() for name in ("LICENSE", "COPYING", "LICENSES"))
 
@@ -130,8 +138,13 @@ def findings(state: dict, root: Path = ROOT) -> list[Finding]:
     # Local Level 1 evidence.
     f.append(Finding(PASS if (root/"CONTRIBUTING.md").exists() else GAP,
                      "OSPS-GV-03.01", "Contribution process is versioned." if (root/"CONTRIBUTING.md").exists() else "CONTRIBUTING.md is missing."))
-    f.append(Finding(PASS if recognized_license(root) else GAP,
-                     "OSPS-LE-03.01", "Recognized license location exists." if recognized_license(root) else "Select and commit the project license in a recognized location."))
+    if not recognized_license(root):
+        license_status, license_msg = GAP, "Select and commit the project license in a recognized location."
+    elif license_text_pending(root):
+        license_status, license_msg = GAP, "LICENSE is a bootstrap placeholder; replace it with the full license text."
+    else:
+        license_status, license_msg = PASS, "Recognized license location exists."
+    f.append(Finding(license_status, "OSPS-LE-03.01", license_msg))
 
     # Platform facts cannot be proved locally.
     for control, msg in [
@@ -201,6 +214,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--strict", action="store_true", help="return non-zero when applicable local GAPs exist")
     args = ap.parse_args(argv)
+    # A legacy Windows code page must not abort the report over a character it lacks.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     try:
         state = load_state()
     except Exception as exc:

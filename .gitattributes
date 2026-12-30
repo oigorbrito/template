@@ -1,0 +1,2 @@
+# Store text files with LF regardless of each contributor's platform.
+* text=auto

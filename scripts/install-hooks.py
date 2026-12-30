@@ -17,15 +17,26 @@ def install_pre_push():
     hook_content = """#!/usr/bin/env sh
 # Automated repository harness pre-push check
 echo "Executing repository evidence harness before push..."
-python scripts/harness.py
+# The interpreter name varies: python3 on most Linux systems, python or py on Windows.
+# Run each candidate, because Windows may provide a "python3" that only opens the Store.
+for PY in python3 python py; do
+    if "$PY" -c "" >/dev/null 2>&1; then break; fi
+    PY=""
+done
+if [ -z "$PY" ]; then
+    echo "Python not found; cannot run the repository harness."
+    exit 1
+fi
+"$PY" scripts/harness.py
 STATUS=$?
 if [ $STATUS -ne 0 ]; then
     echo "Harness verification failed! Resolve gaps before pushing."
     exit 1
 fi
 """
-    pre_push_script.write_text(hook_content, encoding="utf-8")
-    
+    # LF on every platform: not every shell accepts CRLF line endings.
+    pre_push_script.write_bytes(hook_content.encode("utf-8"))
+
     # Make executable on unix
     current_stat = os.stat(pre_push_script)
     os.chmod(pre_push_script, current_stat.st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
