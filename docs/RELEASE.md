@@ -16,6 +16,14 @@ TBD; pode apontar para o README ou para as Issues no caso de defeitos que não e
 
 TBD; cada lançamento oficial deve ter um registro descritivo de alterações quando o nível OSPS aplicável exigir.
 
+O GitHub já gera esse registro (https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes):
+
+1. No repositório, abra *Releases* e clique em *Draft a new release*.
+2. Escolha ou crie a tag, por exemplo `v1.0.0`.
+3. Clique em *Generate release notes*, revise o texto e publique.
+
+As notas listam os pull requests aceitos; commits enviados direto para a branch principal só aparecem no link para o histórico completo.
+
 ## Escopo e duração do suporte
 
 TBD.

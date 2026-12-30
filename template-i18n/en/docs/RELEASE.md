@@ -16,6 +16,14 @@ TBD; may reference README/Issues for non-sensitive defects.
 
 TBD; each official release must contain a descriptive changelog when required by the applicable OSPS level.
 
+GitHub already generates this changelog (https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes):
+
+1. In the repository, open *Releases* and click *Draft a new release*.
+2. Choose or create the tag, for example `v1.0.0`.
+3. Click *Generate release notes*, review the text, and publish.
+
+The notes list the merged pull requests; commits pushed directly to the main branch appear only through the link to the full history.
+
 ## Support scope and duration
 
 TBD.
