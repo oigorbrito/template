@@ -38,6 +38,29 @@ Used for: empirical support for comprehensive version control, automated build/t
 
 Used for: the decision and evidence-level rules in `AGENTS.md`. Dybå, Kitchenham, and Jørgensen (2005) describe five steps: ask the question, search for evidence, appraise it critically, decide together with practical experience, and evaluate the result. The NASA handbook treats validation as showing that the product satisfies its intended use in the operational environment. The wording of the rules is a choice of this template; none of these materials tested it.
 
+## Good practices in AGENTS.md
+
+- https://owasp.org/Top10/2025/0x00_2025-Introduction/ — input, access, secrets, dependencies, and errors. It gathers data from more than 2.8 million applications; it shows frequent risks, not the effect of each recommendation.
+- https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen — dependencies. In 576 thousand code samples from 16 models, at least 5.2% of the packages suggested by commercial models and 21.7% of those suggested by open models did not exist.
+- https://www.usenix.org/conference/osdi14/technical-sessions/presentation/yuan — errors. In 198 failures of five distributed systems, simple tests of error handling would have prevented most of the catastrophic failures.
+- https://dora.dev/research/2017/2017-state-of-devops-report.pdf — modularity. Loosely coupled architecture and teams were the largest contributor to continuous delivery. This is an association found by survey.
+- https://www.cs.drexel.edu/~yc349/papers/2016/icse2016-DL.pdf — modularity. In 41 projects, the more decoupled ones had better maintenance signals in their history. This is correlation, not cause.
+- https://arxiv.org/abs/2007.12520 — complexity. With about 24 thousand evaluations of 427 snippets, cognitive complexity followed the time and the perceived difficulty, but not consistently the correct answers.
+- https://irinsubria.uninsubria.it/bitstream/11383/2144151/1/OSF_preprint.pdf — complexity. The same metric was not better than counting lines of code. That is why `AGENTS.md` has no numeric limit.
+- https://ece.uwaterloo.ca/~wshang/soen691/current/papers/pldi118-jin.pdf — performance. In 109 performance bugs, about two thirds came from wrong assumptions about the workload or about an API.
+- https://genai.owasp.org/llmrisk/llm062025-excessive-agency/ — risky actions. It recommends minimal permissions and human approval for high-impact actions. This is expert guidance.
+- https://genai.owasp.org/llmrisk/llm01-prompt-injection/ — external content. It recommends separating and identifying untrusted content. This is expert guidance.
+
+The selection and the wording are choices of this template. No source measured the effect of these sentences on an agent.
+
+## Size of AGENTS.md
+
+- https://arxiv.org/html/2602.11988 — repository overviews did not help agents, and context files raised the cost by up to about 20%. The instructions were followed.
+- https://arxiv.org/abs/2507.11538 — models follow fewer instructions as the number grows, and favor the first ones.
+- https://code.claude.com/docs/en/memory — recommends fewer than 200 lines and concrete instructions.
+
+Used for: keeping the good practices to ten short items and leaving the explanations here.
+
 ## GitHub
 
 - https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository
@@ -92,6 +115,7 @@ The following are implementation choices made solely to operationalize the exter
 - Portuguese as the main language and English as an option
 - `verify_commands` and requiring the project tests to run for a `PASS`
 - the decision rules and the three evidence levels in `AGENTS.md`
+- the selection and the wording of the good practices in `AGENTS.md`
 - the custom `evidence-reviewer` agent profile
 
 These adapters must not be cited as if OpenSSF, NIST, DORA, or GitHub dictated their exact names or formats.
