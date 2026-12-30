@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -26,8 +28,9 @@ TEMPLATE_PURPOSE = (
 )
 TEMPLATE_LICENSE_HOLDER = "engfinecode"
 TEMPLATE_LICENSE_YEAR = 2026
+APACHE_FILE = ROOT / "scripts" / "licenses" / "Apache-2.0.txt"
 
-# Reported as a GAP by scripts/harness.py until the full license text is committed.
+# scripts/harness.py reports a GAP for this marker once the project is released or online.
 LICENSE_PENDING_MARKER = "STATUS: LICENSE_TEXT_PENDING"
 
 MIT_TEXT = """MIT License
@@ -70,9 +73,11 @@ def create_license_stub(spdx_id: str, author: str, year: int) -> str:
 
 
 def license_text(spdx_id: str, author: str, year: int) -> str:
-    """Full text for MIT; an explicitly pending stub for any other license."""
+    """Full text for MIT and Apache-2.0; an explicitly pending stub for any other license."""
     if spdx_id.upper() == "MIT":
         return MIT_TEXT.format(year=year, author=author)
+    if spdx_id.upper() == "APACHE-2.0":
+        return APACHE_FILE.read_text(encoding="utf-8")  # Verbatim: this license names no holder.
     return create_license_stub(spdx_id, author, year)
 
 
@@ -88,9 +93,9 @@ def update_license(spdx_id: str, author: str, year: int) -> str:
     text = license_text(spdx_id, author, year)
     write_text(LICENSE_FILE, text)
     if LICENSE_PENDING_MARKER in text:
-        return (f"[ACTION REQUIRED] LICENSE is a placeholder for {spdx_id}: replace it with the full text "
-                f"from https://spdx.org/licenses/{spdx_id}.html")
-    return f"[OK] LICENSE written: {spdx_id}, Copyright (c) {year} {author}"
+        return (f"[INFO] LICENSE is a placeholder for {spdx_id}. Only before publishing or releasing the project, "
+                f"replace it with the text from https://spdx.org/licenses/{spdx_id}.html")
+    return f"[OK] LICENSE written: {spdx_id}"
 
 
 def update_project_state(name: str, maintainer: str, description: str) -> None:
@@ -112,7 +117,6 @@ def update_readme(name: str, description: str) -> None:
 
 def default_author() -> str:
     """Resolve default author from git config, falling back to a generic label."""
-    import subprocess
     try:
         cp = subprocess.run(
             ["git", "config", "user.name"], cwd=ROOT, check=False,
@@ -124,6 +128,19 @@ def default_author() -> str:
     except OSError:
         pass
     return "Project Maintainers"
+
+
+def github_settings_url() -> str:
+    """Security settings page of the origin repository; empty when it is not on GitHub."""
+    try:
+        cp = subprocess.run(
+            ["git", "remote", "get-url", "origin"], cwd=ROOT, check=False,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
+        )
+    except OSError:
+        return ""
+    match = re.search(r"github\.com[:/]([\w.-]+/[\w.-]+?)(?:\.git)?/?$", cp.stdout.strip())
+    return f"https://github.com/{match.group(1)}/settings/security_analysis" if match else ""
 
 
 def main() -> int:
@@ -159,8 +176,13 @@ def main() -> int:
     print("[OK] README.md updated.")
 
     print("\nRunning repository harness:", flush=True)
-    import subprocess
     res = subprocess.run([sys.executable, str(ROOT / "scripts" / "harness.py")])
+    settings_url = github_settings_url()
+    if settings_url:
+        print("\n[ACTION REQUIRED] GitHub does not copy settings from the template. In a public repository, open")
+        print(f"  {settings_url}")
+        print("  and enable: Private vulnerability reporting, Secret Protection, Push protection.")
+        print("  In a private repository, put a contact e-mail in SECURITY.md instead of the reporting link.")
     return res.returncode
 
 

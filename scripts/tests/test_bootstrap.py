@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("bootstrap", ROOT / "scripts" / "bootstrap.py")
 b = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = b
@@ -73,22 +73,49 @@ class BootstrapTests(unittest.TestCase):
             self.assertEqual(state["notes"], "sample-service: Temporary bootstrap test.")
             self.assertTrue(readme.startswith("# sample-service\n"))
 
-            modules = sorted(p.stem for p in (project / "tests").glob("test_*.py")
-                             if p.name in HARNESS_TEST_FILES)
-            suite = subprocess.run([sys.executable, "-m", "unittest", *modules],
-                                   cwd=project / "tests", env=env, capture_output=True, text=True)
+            # The project's own code and tests, in any language, must not affect the template suite.
+            (project / "src").mkdir(exist_ok=True)
+            (project / "src" / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
+            (project / "tests").mkdir(exist_ok=True)
+            (project / "tests" / "test_app.py").write_text("import a_missing_dependency\n", encoding="utf-8")
+            suite = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "scripts/tests"],
+                                   cwd=project, env=env, capture_output=True, text=True)
             self.assertEqual(suite.returncode, 0, suite.stdout + suite.stderr)
 
-    def test_non_mit_license_is_reported_as_pending(self):
+    def test_new_project_gets_the_link_to_its_own_security_settings(self):
+        for remote, expected in (
+            ("https://github.com/someone/my.app.git", "https://github.com/someone/my.app/settings/security_analysis"),
+            ("git@github.com:someone/app.git", "https://github.com/someone/app/settings/security_analysis"),
+            ("https://example.com/someone/app.git", None),
+        ):
+            with self.subTest(remote=remote), tempfile.TemporaryDirectory() as tmpdir:
+                project, env = self.new_project(tmpdir)
+                subprocess.run(["git", "remote", "add", "origin", remote], cwd=project, env=env, check=True)
+                output = self.bootstrap(project, env, "MIT").stdout
+                if expected:
+                    self.assertIn(f"  {expected}\n", output)
+                else:
+                    self.assertNotIn("[ACTION REQUIRED]", output)
+
+    def test_apache_license_is_written_in_full(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             project, env = self.new_project(tmpdir)
-            result = self.bootstrap(project, env, "Apache-2.0")
+            result = self.bootstrap(project, env, "apache-2.0")
             license_text = (project / "LICENSE").read_text(encoding="utf-8")
-            self.assertIn("SPDX-License-Identifier: Apache-2.0", license_text)
+            self.assertIn("END OF TERMS AND CONDITIONS", license_text)
+            self.assertRegex(result.stdout, r"(?m)^PASS +OSPS-LE-02\.01 ")
+
+    def test_other_license_stays_pending_without_a_gap_before_release(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            result = self.bootstrap(project, env, "MPL-2.0")
+            license_text = (project / "LICENSE").read_text(encoding="utf-8")
+            self.assertIn("SPDX-License-Identifier: MPL-2.0", license_text)
             self.assertIn("Test Maintainer", license_text)
             self.assertNotIn("MIT License", license_text)
-            self.assertIn("[ACTION REQUIRED]", result.stdout)
-            self.assertRegex(result.stdout, r"(?m)^GAP +OSPS-LE-03\.01 ")
+            self.assertNotIn("[ACTION REQUIRED]", result.stdout)
+            self.assertIn("LOCAL_GAPS=0", result.stdout)
+            self.assertRegex(result.stdout, r"(?m)^NOT_APPLICABLE +OSPS-LE-03\.01 ")
 
     def test_existing_project_license_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -207,7 +234,7 @@ class TemplateContentTests(unittest.TestCase):
         self.assertTrue(b.is_template_license((ROOT / "LICENSE").read_text(encoding="utf-8")))
 
     def test_every_template_test_file_is_registered_in_the_harness(self):
-        self.assertEqual({p.name for p in (ROOT / "tests").glob("test_*.py")}, set(HARNESS_TEST_FILES))
+        self.assertEqual({p.name for p in (ROOT / "scripts" / "tests").glob("test_*.py")}, set(HARNESS_TEST_FILES))
 
 
 if __name__ == "__main__":

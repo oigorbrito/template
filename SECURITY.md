@@ -4,9 +4,9 @@
 
 Do **not** report suspected vulnerabilities in a public issue.
 
-**STATUS: PRIVATE_REPORTING_CHANNEL_NOT_CONFIGURED**
+Use GitHub's private reporting form: [Report a vulnerability](../../security/advisories/new). Only the maintainers can read the report. Include the affected version or commit, the steps to reproduce, and the impact.
 
-Before the project targets OSPS Level 2 or distributes software to users, configure a private vulnerability-reporting mechanism (e.g., GitHub private vulnerability reporting or a dedicated security contact) and replace this placeholder with the exact procedure.
+If the form is not available, open a public issue that only asks for a private contact, without any detail about the vulnerability.
 
 ## Supported versions
 

@@ -38,6 +38,25 @@ Used for: empirical support for comprehensive version control, automated build/t
 
 Used for: template repository mechanics and recognized locations for Copilot/agent instructions.
 
+- https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository
+- https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+
+Also used for: private vulnerability reporting and Dependabot configuration.
+
+## Gitleaks
+
+- https://github.com/gitleaks/gitleaks
+
+Used for: secret scanning in CI. Betterleaks, announced by the Gitleaks author as its successor, was compared on 2026-12-30: both found the same number of planted secrets (5), but Betterleaks also reported an example password in this template's history. It accepts Gitleaks configuration files, so switching later is inexpensive.
+
+## Duplicated code
+
+- https://arxiv.org/pdf/1701.05472 (Juergens et al., "Do Code Clones Matter?", ICSE 2009): in five systems, about half of the clone groups were inconsistent, and about 15% of the inconsistent groups contained a confirmed fault.
+- https://doi.org/10.1007/s10664-008-9076-6 (Kapser and Godfrey, 2008): duplication can be a reasonable or beneficial design option.
+- https://github.com/kucherenko/jscpd
+
+Used for: reporting duplicated code without blocking a merge.
+
 ## Repository-specific adapters (not external requirements)
 
 The following are implementation choices made solely to operationalize the external material:
@@ -46,6 +65,7 @@ The following are implementation choices made solely to operationalize the exter
 - `scripts/harness.py`
 - result labels `PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`
 - `MATURITY_REASSESSMENT_REQUIRED`
+- demanding a license only at the first release or when `production_deployed` is true
 - using `AGENTS.md` to instruct agents to run the harness
 - the custom `evidence-reviewer` agent profile
 
