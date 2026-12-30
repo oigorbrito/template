@@ -34,6 +34,24 @@ jobs:
       - name: Run harness tests
         run: python -m unittest discover -s scripts/tests -v
 
+  # Runs the commands declared in verify_commands (policy/project-state.json); passes while there are none.
+  project-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest] # Remove a system that the project does not support.
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+      # Set up your runtime and install the project dependencies here when needed.
+      - name: Run the project tests
+        run: python scripts/harness.py --run-tests
+        env:
+          PYTHONIOENCODING: utf-8
+
   secrets:
     runs-on: ubuntu-latest
     steps:
@@ -59,18 +77,11 @@ jobs:
           npx --yes --ignore-scripts jscpd@5.4.4 . --ignore "**/*.md" --reporters console-full,markdown --output "$RUNNER_TEMP/jscpd"
           cat "$RUNNER_TEMP"/jscpd/*.md >> "$GITHUB_STEP_SUMMARY"
 
-  # Single check required by branch protection; fails unless the tests and the secret scan passed.
+  # Single check required by branch protection; fails unless all tests and the secret scan passed.
   verify:
-    needs: [tests, secrets]
+    needs: [tests, project-tests, secrets]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Require the tests and the secret scan to pass
-        run: test "${{ needs.tests.result }} ${{ needs.secrets.result }}" = "success success"
-
-  # Add your stack-specific build and test job below when project implementation begins:
-  # stack-tests:
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  #     # Setup your runtime (Node, Go, .NET, Rust, Java, Python, etc.) and run tests.
+      - name: Require all tests and the secret scan to pass
+        run: test "${{ needs.tests.result }} ${{ needs.project-tests.result }} ${{ needs.secrets.result }}" = "success success success"

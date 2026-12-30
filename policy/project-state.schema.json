@@ -83,6 +83,18 @@
       "description": "True once the project is available to users online.",
       "type": "boolean"
     },
+    "verify_commands": {
+      "description": "Commands that test the project, run in order by scripts/harness.py --run-tests.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "notes": {
       "type": "string"
     },

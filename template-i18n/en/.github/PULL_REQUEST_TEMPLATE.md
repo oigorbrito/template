@@ -15,9 +15,9 @@ Report only checks executed against the current PR head (`PASS`, `GAP`, `UNKNOWN
 
 | Check | Command / evidence | Result | Notes |
 |---|---|---|---|
-| Repository harness | `python scripts/harness.py` | | |
-| Tests | `python -m unittest discover -s scripts/tests -v` | | |
-| Stack-specific checks | | | |
+| Harness and project tests | `python scripts/harness.py --run-tests` | | |
+| Template tests | `python -m unittest discover -s scripts/tests -v` | | |
+| Validation in real use | Environment, steps, and result, or "not validated in real use" | | |
 
 ## Maturity and release impact
 

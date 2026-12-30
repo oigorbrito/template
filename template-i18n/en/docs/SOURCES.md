@@ -31,6 +31,13 @@ Used for: secure software development practices organized around preparing the o
 
 Used for: empirical support for comprehensive version control, automated build/test feedback, CI, continuous testing, and versioning of automation/configuration/AI artifacts.
 
+## Evidence-based software engineering
+
+- https://cms.simula.no/sites/default/files/publications/Dyba.2005.1.pdf
+- https://swehb.nasa.gov/display/SWEHBVB/SWE-029+-+Validation+Planning
+
+Used for: the decision and evidence-level rules in `AGENTS.md`. Dybå, Kitchenham, and Jørgensen (2005) describe five steps: ask the question, search for evidence, appraise it critically, decide together with practical experience, and evaluate the result. The NASA handbook treats validation as showing that the product satisfies its intended use in the operational environment. The wording of the rules is a choice of this template; none of these materials tested it.
+
 ## GitHub
 
 - https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository
@@ -68,6 +75,8 @@ The following are implementation choices made solely to operationalize the exter
 - demanding a license only at the first release or when `production_deployed` is true
 - using `AGENTS.md` to instruct agents to run the harness
 - Portuguese as the main language and English as an option
+- `verify_commands` and requiring the project tests to run for a `PASS`
+- the decision rules and the three evidence levels in `AGENTS.md`
 - the custom `evidence-reviewer` agent profile
 
 These adapters must not be cited as if OpenSSF, NIST, DORA, or GitHub dictated their exact names or formats.

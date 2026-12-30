@@ -37,6 +37,9 @@ class BootstrapTests(unittest.TestCase):
         project = Path(tmpdir) / "new-project"
         shutil.copytree(ROOT, project, ignore=shutil.ignore_patterns(
             ".git", "__pycache__", "*.pyc", "node_modules", ".venv"))
+        # The project's own code can have gaps of its own, which are not what these tests check.
+        for dirname in (*harness.SOURCE_DIRS, *harness.TEST_DIRS):
+            shutil.rmtree(project / dirname, ignore_errors=True)
         # Start from template content even when this runs in a bootstrapped project.
         # TemplateContentTests keeps these fixtures honest against the real files.
         if TEMPLATE_TITLE not in (project / "README.md").read_text(encoding="utf-8"):
