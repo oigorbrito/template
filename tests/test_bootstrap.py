@@ -98,6 +98,68 @@ class BootstrapTests(unittest.TestCase):
             self.assertEqual((project / "LICENSE").read_text(encoding="utf-8"), "Our own license\n")
             self.assertIn("[KEPT] LICENSE", result.stdout)
 
+    def test_git_author_with_accents_is_preserved(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            subprocess.run(["git", "config", "user.name", "João Conceição"], cwd=project, env=env, check=True)
+            result = subprocess.run(
+                [sys.executable, str(project / "scripts" / "bootstrap.py"),
+                 "--name", "serviço", "--description", "Descrição 日本"],
+                cwd=project, env=env, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("João Conceição\n", (project / "LICENSE").read_text(encoding="utf-8"))
+            self.assertTrue((project / "README.md").read_text(encoding="utf-8").startswith("# serviço\n"))
+
+    def test_author_outside_the_console_code_page_does_not_abort_bootstrap(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            result = subprocess.run(
+                [sys.executable, str(project / "scripts" / "bootstrap.py"),
+                 "--name", "sample", "--description", "Sample.", "--author", "山田"],
+                cwd=project, env=env, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("山田\n", (project / "LICENSE").read_text(encoding="utf-8"))
+
+    def test_generated_files_use_lf_on_every_platform(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            self.bootstrap(project, env, "MIT")
+            for rel in ("LICENSE", "README.md", "policy/project-state.json"):
+                self.assertNotIn(b"\r\n", (project / rel).read_bytes(), rel)
+
+    def test_state_file_with_bom_is_accepted(self):
+        # Windows PowerShell 5.1 writes a BOM with Set-Content -Encoding utf8.
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            state = project / "policy" / "project-state.json"
+            state.write_bytes(b"\xef\xbb\xbf" + state.read_bytes())
+            result = self.bootstrap(project, env, "MIT")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_pre_push_hook_allows_good_state_and_blocks_bad_state(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            remote = Path(tmpdir) / "remote.git"
+
+            def git(*args):
+                return subprocess.run(
+                    ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", *args],
+                    cwd=project, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+            subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True, env=env)
+            subprocess.run([sys.executable, str(project / "scripts" / "install-hooks.py")],
+                           cwd=project, env=env, check=True, capture_output=True)
+            git("add", "-A")
+            self.assertEqual(git("commit", "-qm", "init").returncode, 0)
+            pushed = git("push", str(remote), "HEAD:refs/heads/main")
+            self.assertEqual(pushed.returncode, 0, pushed.stdout + pushed.stderr)
+            self.assertIn("LOCAL_GAPS=0", pushed.stdout + pushed.stderr)
+
+            (project / "policy" / "project-state.json").write_text("{}", encoding="utf-8")
+            blocked = git("push", str(remote), "HEAD:refs/heads/other")
+            self.assertNotEqual(blocked.returncode, 0)
+            self.assertIn("Harness verification failed", blocked.stdout + blocked.stderr)
+
     def test_update_readme_replaces_template_placeholders(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_readme = Path(tmpdir) / "README.md"
