@@ -103,5 +103,23 @@ class HarnessTests(unittest.TestCase):
         fs = h.findings(s, ROOT)
         self.assertTrue(any(x.control == "OSPS-QA-06.02" and x.status == h.PASS for x in fs))
 
+    def test_osps_target_level_requires_non_boolean_integer_in_range(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            state_path = Path(tmpdir) / "state.json"
+            for value in (1, 2, 3):
+                with self.subTest(value=value):
+                    state = self.base_state()
+                    state["osps_target_level"] = value
+                    state_path.write_text(json.dumps(state), encoding="utf-8")
+                    self.assertEqual(h.load_state(state_path)["osps_target_level"], value)
+
+            for value in (True, False, 0, 4, 1.0, "1"):
+                with self.subTest(value=value):
+                    state = self.base_state()
+                    state["osps_target_level"] = value
+                    state_path.write_text(json.dumps(state), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        h.load_state(state_path)
+
 if __name__ == "__main__":
     unittest.main()
