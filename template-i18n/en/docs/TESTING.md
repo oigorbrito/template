@@ -28,9 +28,9 @@ The `project-tests` job runs the same commands on Linux and Windows and must pas
 
 The template's own tests are in `scripts/tests/` and need only Python. `tests/` is reserved for the project, in any language, so a missing project dependency cannot break the template checks.
 
-`scripts/tests/test_bootstrap.py` also bootstraps a fresh copy of the repository and runs the harness and the template tests inside it, so a new project cannot start with a failing suite unnoticed.
+In the template repository, `scripts/tests/test_copier.py` creates projects with Copier in both languages, runs the harness and the tests inside them, and checks that an update preserves the project changes. It needs Copier (`python -m pip install copier==9.19.3`) and does not go to the projects created.
 
-The checks that compare the real `README.md`, `LICENSE`, and translations with what `scripts/bootstrap.py` expects apply only to the template itself. They run in its CI; to run them locally:
+The checks of the translations and of the Copier files apply only to the template itself. They run in its CI; to run them locally:
 
 ```bash
 GITHUB_REPOSITORY=oigorbrito/template python -m unittest discover -s scripts/tests -v
@@ -59,7 +59,7 @@ go install github.com/zricethezav/gitleaks/v8@v8.30.1
 gitleaks git --redact --verbose .
 ```
 
-For a confirmed false positive, add the reported fingerprint to a `.gitleaksignore` file. Dependabot updates the pinned GitHub Actions but not the gitleaks, zizmor, jscpd, and Ruff versions, which are updated by hand in the workflow and here. The gitleaks version is also in `.pre-commit-config.yaml`.
+For a confirmed false positive, add the reported fingerprint to a `.gitleaksignore` file. Dependabot updates the pinned GitHub Actions but not the gitleaks, zizmor, Copier, jscpd, and Ruff versions, which are updated by hand in the workflow and here. The gitleaks version is also in `.pre-commit-config.yaml`.
 
 To stop the secret before the commit, on your computer, install [pre-commit](https://pre-commit.com/) once per copy of the repository:
 

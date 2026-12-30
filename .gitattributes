@@ -1,2 +1,5 @@
-# Store text files with LF regardless of each contributor's platform.
-* text=auto
+# Use LF everywhere, regardless of each contributor's platform.
+* text=auto eol=lf
+# Windows only runs these reliably with CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf

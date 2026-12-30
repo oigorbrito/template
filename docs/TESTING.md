@@ -28,9 +28,9 @@ O job `project-tests` roda os mesmos comandos no Linux e no Windows e precisa pa
 
 Os testes do próprio template ficam em `scripts/tests/` e só precisam do Python. A pasta `tests/` é reservada para o projeto, em qualquer linguagem, para que uma dependência ausente do projeto não quebre as verificações do template.
 
-`scripts/tests/test_bootstrap.py` também configura uma cópia nova do repositório e roda nela o verificador e os testes do template, para que um projeto novo não comece com testes falhando sem ninguém perceber.
+No repositório do template, `scripts/tests/test_copier.py` cria projetos com o Copier nos dois idiomas, roda neles o verificador e os testes, e confere que uma atualização preserva as mudanças do projeto. Ele precisa do Copier (`python -m pip install copier==9.19.3`) e não vai para os projetos criados.
 
-As verificações que comparam `README.md`, `LICENSE` e as traduções reais com o que `scripts/bootstrap.py` espera só valem para o próprio template. Elas rodam no CI dele; para rodar localmente:
+As verificações das traduções e dos arquivos do Copier só valem para o próprio template. Elas rodam no CI dele; para rodar localmente:
 
 ```bash
 GITHUB_REPOSITORY=oigorbrito/template python -m unittest discover -s scripts/tests -v
@@ -59,7 +59,7 @@ go install github.com/zricethezav/gitleaks/v8@v8.30.1
 gitleaks git --redact --verbose .
 ```
 
-Para um falso positivo confirmado, adicione a impressão digital (fingerprint) informada a um arquivo `.gitleaksignore`. O Dependabot atualiza as GitHub Actions fixadas, mas não as versões do gitleaks, do zizmor, do jscpd e do Ruff, que são atualizadas à mão no workflow e aqui. A versão do gitleaks também está em `.pre-commit-config.yaml`.
+Para um falso positivo confirmado, adicione a impressão digital (fingerprint) informada a um arquivo `.gitleaksignore`. O Dependabot atualiza as GitHub Actions fixadas, mas não as versões do gitleaks, do zizmor, do Copier, do jscpd e do Ruff, que são atualizadas à mão no workflow e aqui. A versão do gitleaks também está em `.pre-commit-config.yaml`.
 
 Para barrar o segredo antes do commit, no seu computador, instale o [pre-commit](https://pre-commit.com/) uma vez por cópia do repositório:
 

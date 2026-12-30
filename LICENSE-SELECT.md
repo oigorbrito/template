@@ -1,13 +1,13 @@
 # Escolha da licença
 
-O template vem com a própria licença MIT em `LICENSE`. O `scripts/bootstrap.py`
-a substitui usando `--author` e `--spdx`:
+O Copier pergunta a licença ao criar o projeto e grava `LICENSE`:
 
-- `--spdx MIT` (padrão): grava o texto completo da MIT com o seu nome e o ano atual.
-- `--spdx Apache-2.0`: grava o texto completo e sem alterações da Apache 2.0, que não
-  cita o titular dos direitos.
-- qualquer outro identificador SPDX: grava um texto provisório, a ser trocado pelo completo.
-- um `LICENSE` que já é diferente do original do template nunca é sobrescrito.
+- MIT (padrão): texto completo, com o titular informado e o ano atual.
+- Apache 2.0: texto completo e sem alterações, que não cita o titular dos direitos.
+- *Decidir depois*: texto provisório, a ser trocado pelo completo. Para outra licença,
+  copie o texto de https://spdx.org/licenses/ para `LICENSE`.
+
+Atualizar o projeto com o Copier nunca altera `LICENSE`.
 
 O verificador só exige uma licença completa no primeiro lançamento ou quando
 `production_deployed` for `true` em `policy/project-state.json`. Até lá, uma licença

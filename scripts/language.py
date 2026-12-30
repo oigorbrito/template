@@ -5,8 +5,8 @@ Script messages are written in English in the code and looked up in
 scripts/messages.pt-BR.json. A message without a translation is shown in English.
 
 Documents exist in Portuguese at their final path and in English under
-template-i18n/en/. scripts/bootstrap.py keeps one language and removes that folder,
-so a new project never has two versions of a document to keep in sync.
+template-i18n/en/. Copier writes only the chosen language in a new project (copier.yml),
+so a project never has two versions of a document to keep in sync.
 
 Inside the template, template-i18n/manifest.json records both versions of each document
 as they were when someone last confirmed that they say the same:
@@ -88,38 +88,6 @@ def outdated(root: Path = ROOT) -> list[str]:
     recorded = manifest(root)
     return [rel for rel in sorted(set(recorded) | set(translated_documents(root)))
             if recorded.get(rel) != versions(rel, root)]
-
-
-def apply(lang: str, root: Path = ROOT) -> list[str]:
-    """Leave only the documents in `lang`; return status lines.
-
-    A document that the project already changed is never overwritten, and its translation
-    is kept so that it can be merged by hand.
-    """
-    recorded = manifest(root)
-    if not recorded:
-        return [_("[KEPT] Documents: this project's language was already chosen; only script messages use --lang.")]
-    kept: list[str] = []
-    for rel, known in recorded.items():
-        target, english = root / rel, root / FOLDER / "en" / rel
-        if lang == "en" and english.is_file():
-            if digest(target) == known["pt-BR"]:
-                target.write_bytes(english.read_bytes())
-            elif target.is_file() and digest(target) != known["en"]:
-                kept.append(rel)
-                continue
-        english.unlink(missing_ok=True)
-    if kept:
-        return [_("[ACTION REQUIRED] {} was already changed and stays as it is; its English version is in {}")
-                .format(rel, f"{FOLDER}/en/{rel}") for rel in kept]
-    for name in ("manifest.json", "README.md"):
-        (root / FOLDER / name).unlink(missing_ok=True)
-    # Remove only folders left empty, so a file added by the project survives.
-    folders = [p for p in (root / FOLDER).rglob("*") if p.is_dir()]
-    for path in [*sorted(folders, reverse=True), root / FOLDER]:
-        if not any(path.iterdir()):
-            path.rmdir()
-    return [_("[OK] Documents and messages language: {}").format(lang)]
 
 
 def main() -> int:

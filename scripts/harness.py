@@ -140,11 +140,11 @@ def mentions_defect_reporting(path: Path) -> bool:
 SOURCE_DIRS = ("src", "app", "lib", "pkg", "cmd", "internal", "packages")
 TEST_DIRS = ("tests", "test", "spec", "__tests__")
 COLOCATED_TEST_PATTERNS = ("*_test.*", "*.test.*", "*.spec.*", "*Test.*", "*Tests.*")
-HARNESS_TEST_FILES = frozenset({"test_agent_harness_config.py", "test_bootstrap.py", "test_harness.py", "test_language.py"})
+HARNESS_TEST_FILES = frozenset({"test_agent_harness_config.py", "test_copier.py", "test_harness.py", "test_language.py"})
 
 
 TEMPLATE_SCRIPTS = frozenset({
-    *(f"scripts/{name}.py" for name in ("bootstrap", "harness", "language")),
+    *(f"scripts/{name}.py" for name in ("harness", "language")),
     *(f"scripts/tests/{name}" for name in HARNESS_TEST_FILES),
 })
 # Folders whose files do not implement the project; hidden folders are also skipped.
@@ -437,7 +437,7 @@ def findings(state: dict, root: Path = ROOT, test_failure: str | None = None) ->
     elif not recognized_license(root):
         license_status, license_msg = GAP, _("Select and commit the project license in a recognized location.")
     elif license_text_pending(root):
-        license_status, license_msg = GAP, _("LICENSE is a bootstrap placeholder; replace it with the full license text.")
+        license_status, license_msg = GAP, _("LICENSE is a placeholder; replace it with the full license text.")
     else:
         license_status, license_msg = PASS, _("Recognized license location exists.")
     f.append(Finding(license_status, "OSPS-LE-03.01", license_msg))
@@ -487,7 +487,7 @@ def findings(state: dict, root: Path = ROOT, test_failure: str | None = None) ->
     readme = root/"README.md"
     if released:
         basic_usage_ok = readme.exists() and "STATUS: NOT_RELEASED" not in readme.read_text(encoding="utf-8", errors="replace")
-        f.append(Finding(PASS if basic_usage_ok else GAP, "OSPS-DO-01.01", _("Basic user guidance updated.") if basic_usage_ok else _("First release observed: replace bootstrap usage placeholder with real basic user guidance.")))
+        f.append(Finding(PASS if basic_usage_ok else GAP, "OSPS-DO-01.01", _("Basic user guidance updated.") if basic_usage_ok else _("First release observed: replace the usage placeholder with real basic user guidance.")))
         f.append(Finding(PASS if not contains_placeholder(release_doc) else GAP, "RELEASE-DOC-ADAPTER", _("Release documentation placeholders cleared.") if not contains_placeholder(release_doc) else _("First release observed: complete docs/RELEASE.md for applicable release-conditioned controls.")))
         defects_ok = mentions_defect_reporting(readme) or (
             mentions_defect_reporting(release_doc) and not contains_placeholder(release_doc))
@@ -568,7 +568,7 @@ def main(argv=None) -> int:
     print(_("NOT_VERIFIED_LOCALLY={} (UNKNOWN_EXTERNAL findings; confirm each one as its message says)").format(sum(x.status == UNKNOWN for x in fs)))
     print(f"MATURITY_REASSESSMENT_SIGNALS={len(reassess)}")
     if not state["enforce_local_gaps"]:
-        print(_("ENFORCEMENT=REPORT_ONLY (set policy/project-state.json enforce_local_gaps=true when bootstrap gates are ready)"))
+        print(_("ENFORCEMENT=REPORT_ONLY (set policy/project-state.json enforce_local_gaps=true when the project is ready)"))
     else:
         print("ENFORCEMENT=ENABLED")
 

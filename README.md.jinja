@@ -1,0 +1,107 @@
+# {{ nome }}
+
+{% if idioma == "en" -%}
+## Canonical verification
+
+```bash
+python scripts/harness.py --run-tests
+python -m unittest discover -s scripts/tests -v
+```
+
+Both commands work on Linux and Windows. If `python` is not found, use `python3` (Linux) or `py` (Windows). `make` is optional: every target only wraps a `python` command listed in the `Makefile`.
+
+## First-use checklist
+
+1. Before the first release or before the project goes online, check the license in `LICENSE` (see `LICENSE-SELECT.md`).
+2. Update `policy/project-state.json` with observable facts only.
+3. Implement the project (e.g., in `src/`, `app/`, or `lib/`) and stack-specific tests (in `tests/` or equivalent), and declare the test command in `verify_commands` (see `docs/TESTING.md`).
+4. Protect the main branch on GitHub, in *Settings > Rules > Rulesets*; GitHub does not copy these rules from the template. Without them, a change can enter even with failing tests. Choose *New ruleset > Import a ruleset*, pick `.github/rulesets/protect-default-branch.json`, and click *Create*. In a private repository, GitHub enforces the rules only on paid plans.
+5. In a public repository, open *Settings > Advanced Security*, enable *Private vulnerability reporting* (used by `SECURITY.md`), and confirm that *Secret Protection* and *Push protection* are on. GitHub does not copy these settings from the template. In a private repository, put a contact e-mail in `SECURITY.md` instead of the reporting link.
+6. Optional: run `python -m pip install pre-commit` and then `python -m pre_commit install` to scan for secrets before each commit on this computer. The first time, it may download Go and takes a few minutes.
+7. Optional, in a public repository: enable OpenSSF Scorecard with the official workflow, at https://github.com/ossf/scorecard-action.
+
+## Updating from the template
+
+With everything committed, run:
+
+```bash
+python -m pip install --upgrade copier
+python -m copier update
+```
+
+Copier brings the template fixes and keeps your changes. If both changed the same line, it marks the passage with `<<<<<<<`; keep the right text and delete the marks. Review with `git diff` before the commit. To give up, run `git reset --hard`, which discards everything not committed yet. The answers are in `.copier-answers.yml`; do not edit that file by hand.
+
+## Project purpose
+
+{% if descricao %}{{ descricao }}{% else %}**STATUS: UNDEFINED**
+
+Describe the project here before implementation is considered established.{% endif %}
+
+## Basic usage
+
+**STATUS: NOT_RELEASED**
+
+Before the first official release, replace this section with installation, configuration, and basic usage instructions.
+
+## Defect reporting
+
+Use GitHub Issues for non-sensitive defects. Security vulnerabilities must follow `SECURITY.md`.
+
+## Maturity semantics
+
+`product_stage` in `policy/project-state.json` is informational only. Terms like `MVP` are **not** treated as proof of an OpenSSF maturity level.
+
+The normative security maturity target is `osps_target_level`, and every promotion must be backed by observable evidence. See `docs/MATURITY.md`.
+{% else -%}
+## Verificação canônica
+
+```bash
+python scripts/harness.py --run-tests
+python -m unittest discover -s scripts/tests -v
+```
+
+Os dois comandos funcionam no Linux e no Windows. Se `python` não for encontrado, use `python3` (Linux) ou `py` (Windows). O `make` é opcional: cada alvo só chama um comando `python` listado no `Makefile`.
+
+## Primeiros passos
+
+1. Antes do primeiro lançamento ou de colocar o projeto online, confira a licença em `LICENSE` (veja `LICENSE-SELECT.md`).
+2. Atualize `policy/project-state.json` somente com fatos observáveis.
+3. Implemente o projeto (por exemplo, em `src/`, `app/` ou `lib/`) e os testes da sua stack (em `tests/` ou equivalente), e declare o comando de teste em `verify_commands` (veja `docs/TESTING.md`).
+4. Proteja a branch principal no GitHub, em *Settings > Rules > Rulesets*; o GitHub não copia essas regras do template. Sem elas, uma mudança pode entrar mesmo com testes falhando. Escolha *New ruleset > Import a ruleset*, selecione `.github/rulesets/protect-default-branch.json` e clique em *Create*. Em um repositório privado, o GitHub só aplica as regras em planos pagos.
+5. Em um repositório público, abra *Settings > Advanced Security*, ative *Private vulnerability reporting* (usado por `SECURITY.md`) e confirme que *Secret Protection* e *Push protection* estão ativos. O GitHub não copia essas configurações do template. Em um repositório privado, coloque um e-mail de contato em `SECURITY.md` no lugar do link de relato.
+6. Opcional: rode `python -m pip install pre-commit` e depois `python -m pre_commit install` para buscar segredos antes de cada commit neste computador. Na primeira vez, ele pode baixar o Go e leva alguns minutos.
+7. Opcional, em um repositório público: ative o OpenSSF Scorecard com o workflow oficial, em https://github.com/ossf/scorecard-action.
+
+## Atualizar pelo template
+
+Com tudo salvo em commits, rode:
+
+```bash
+python -m pip install --upgrade copier
+python -m copier update
+```
+
+O Copier traz as correções do template e mantém as suas mudanças. Se os dois mudaram a mesma linha, ele marca o trecho com `<<<<<<<`; deixe o texto certo e apague as marcas. Confira com `git diff` antes do commit. Para desistir, rode `git reset --hard`, que descarta tudo o que ainda não tem commit. As respostas ficam em `.copier-answers.yml`; não edite esse arquivo à mão.
+
+## Propósito do projeto
+
+{% if descricao %}{{ descricao }}{% else %}**STATUS: UNDEFINED**
+
+Descreva o projeto aqui antes de considerar a implementação estabelecida.{% endif %}
+
+## Uso básico
+
+**STATUS: NOT_RELEASED**
+
+Antes do primeiro lançamento oficial, troque esta seção por instruções de instalação, configuração e uso básico.
+
+## Relato de defeitos
+
+Use as Issues do GitHub para defeitos que não envolvem segurança. Vulnerabilidades devem seguir `SECURITY.md`.
+
+## O que significa maturidade
+
+`product_stage` em `policy/project-state.json` é só informativo. Termos como `MVP` **não** são tratados como prova de um nível de maturidade da OpenSSF.
+
+O alvo normativo de maturidade de segurança é `osps_target_level`, e toda promoção precisa de evidência observável. Veja `docs/MATURITY.md`.
+{% endif -%}

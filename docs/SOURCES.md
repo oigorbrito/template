@@ -93,6 +93,12 @@ Usadas para: não trazer skills. O SkillsBench mediu +4,5 pontos em engenharia d
 
 Usado para: análise de segurança dos workflows no CI, no lugar das regras próprias do verificador. Em uma comparação feita em 2026-12-30 com três injeções plantadas, o verificador aprovou uma delas por engano e o zizmor apontou as três. O estudo compara nove analisadores: o zizmor tem a cobertura mais ampla, mas mistura achados de baixa confiança, por isso só a gravidade alta bloqueia.
 
+## Copier
+
+- https://copier.readthedocs.io/
+
+Usado para: criar um projeto nos dois idiomas e levar as correções do template aos projetos já criados, no lugar de um script de configuração próprio. O Cookiecutter é mais usado, mas não tem um comando próprio de atualização. O botão *Use this template* do GitHub também não atualiza.
+
 ## pre-commit
 
 - https://pre-commit.com/
