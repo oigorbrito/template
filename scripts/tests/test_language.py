@@ -3,8 +3,6 @@ import importlib.util
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -100,8 +98,8 @@ class MessageTests(unittest.TestCase):
             harness.load_state(path)
 
 
-class ApplyTests(unittest.TestCase):
-    """Uses a small invented project, so it also runs after bootstrap removed the real translations."""
+class ReviewTests(unittest.TestCase):
+    """Uses a small invented project, so it also runs in projects, which have no translations."""
 
     def project(self, tmpdir):
         root = Path(tmpdir)
@@ -115,41 +113,11 @@ class ApplyTests(unittest.TestCase):
         (root / language.FOLDER / "README.md").write_text("About", encoding="utf-8")
         return root
 
-    def test_keeps_one_language_and_removes_the_other(self):
-        for lang, expected in (("pt-BR", "Olá\n"), ("en", "Hello\n")):
-            with self.subTest(lang=lang), tempfile.TemporaryDirectory() as tmpdir:
-                root = self.project(tmpdir)
-                language.apply(lang, root)
-                for rel in ("README.md", "docs/GUIDE.md"):
-                    self.assertEqual((root / rel).read_text(encoding="utf-8"), expected)
-                self.assertFalse((root / language.FOLDER).exists())
-
-    def test_never_overwrites_a_document_the_project_changed(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            root = self.project(tmpdir)
-            (root / "README.md").write_text("Meu texto\n", encoding="utf-8")
-            for _attempt in range(2):
-                report = "\n".join(language.apply("en", root))
-                self.assertIn("template-i18n/en/README.md", report)
-                self.assertNotIn("GUIDE.md", report)
-                self.assertEqual((root / "README.md").read_text(encoding="utf-8"), "Meu texto\n")
-                self.assertEqual((root / "docs" / "GUIDE.md").read_text(encoding="utf-8"), "Hello\n")
-                self.assertTrue((root / "template-i18n" / "en" / "README.md").is_file())
-
     def test_windows_line_endings_are_not_a_change(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = self.project(tmpdir)
             (root / "README.md").write_bytes("Olá\r\n".encode("utf-8"))
             self.assertEqual(language.outdated(root), [])
-            language.apply("en", root)
-            self.assertEqual((root / "README.md").read_text(encoding="utf-8"), "Hello\n")
-
-    def test_a_file_added_by_the_project_is_not_deleted(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            root = self.project(tmpdir)
-            (root / language.FOLDER / "en" / "mine.txt").write_text("x", encoding="utf-8")
-            language.apply("pt-BR", root)
-            self.assertTrue((root / language.FOLDER / "en" / "mine.txt").is_file())
 
     def test_a_change_in_either_language_is_detected(self):
         for changed in ("README.md", "template-i18n/en/README.md"):
@@ -158,32 +126,6 @@ class ApplyTests(unittest.TestCase):
                 self.assertEqual(language.outdated(root), [])
                 (root / changed).write_text("New\n", encoding="utf-8")
                 self.assertEqual(language.outdated(root), ["README.md"])
-
-
-class QuestionTests(unittest.TestCase):
-    def answer(self, *lines):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            project = Path(tmpdir) / "p"
-            shutil.copytree(ROOT, project, ignore=shutil.ignore_patterns(".git", "__pycache__", "node_modules", ".venv"))
-            env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
-            result = subprocess.run([sys.executable, str(project / "scripts" / "bootstrap.py"), "--author", "A"],
-                                    input="".join(f"{x}\n" for x in lines), cwd=project, env=env,
-                                    capture_output=True, text=True, encoding="utf-8")
-            state = json.loads((project / "policy" / "project-state.json").read_text(encoding="utf-8"))
-            return result.stdout, state
-
-    def test_the_answer_sets_the_language(self):
-        default = language.current()
-        for answer, expected in (("", default), ("1", "pt-BR"), ("2", "en"), ("EN", "en")):
-            with self.subTest(answer=answer):
-                output, state = self.answer(answer, "app", "text")
-                self.assertEqual(state["language"], expected)
-                self.assertIn("Project name [" if expected == "en" else "Nome do projeto [", output)
-
-    def test_an_invalid_answer_asks_again(self):
-        output, state = self.answer("3", "2", "app", "text")
-        self.assertEqual(output.count("Idioma / Language"), 2)
-        self.assertEqual(state["language"], "en")
 
 
 @unittest.skipUnless(os.environ.get("GITHUB_REPOSITORY") == TEMPLATE_REPOSITORY,
@@ -199,7 +141,7 @@ class TemplateTranslationTests(unittest.TestCase):
 
     def test_every_document_has_a_translation(self):
         documents = {p.relative_to(ROOT).as_posix() for p in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"),
-                     *(ROOT / ".agents").rglob("*.md"), *(ROOT / ".claude").rglob("*.md"), *(ROOT / ".github").rglob("*.md")]}
+                     *(ROOT / ".github").rglob("*.md")]}
         # One-line pointers to AGENTS.md, read only by tools.
         documents -= {"CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md"}
         self.assertEqual(documents - set(language.translated_documents()), set())

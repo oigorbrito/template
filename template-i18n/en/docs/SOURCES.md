@@ -93,6 +93,12 @@ Used for: not shipping skills. SkillsBench measured +4.5 points in software engi
 
 Used for: security analysis of the workflows in CI, instead of the harness's own rules. In a comparison on 2026-12-30 with three planted injections, the harness wrongly approved one and zizmor reported all three. The study compares nine analyzers: zizmor has the broadest coverage but mixes in low-confidence findings, so only high severity blocks.
 
+## Copier
+
+- https://copier.readthedocs.io/
+
+Used for: creating a project in either language and bringing the template fixes to existing projects, instead of a custom setup script. Cookiecutter is more widely used but has no update command of its own. GitHub's *Use this template* button does not update either.
+
 ## pre-commit
 
 - https://pre-commit.com/

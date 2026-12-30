@@ -323,7 +323,7 @@ class HarnessTests(unittest.TestCase):
 
     def test_the_template_alone_has_no_implementation(self):
         with tempfile.TemporaryDirectory() as tmpdir:
-            for name in h.TEMPLATE_SCRIPTS:
+            for name in h.TEMPLATE_SCRIPTS - {"scripts/tests/test_copier.py"}:  # Projects do not receive it.
                 self.assertTrue((ROOT / name).is_file(), name)
             root = self.git_project(tmpdir, {name: "x" for name in h.TEMPLATE_SCRIPTS})
             self.assertEqual(h.implementation_files(root), ([], []))

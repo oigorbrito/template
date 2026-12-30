@@ -1,13 +1,13 @@
 # License selection
 
-The template ships with its own MIT License in `LICENSE`. `scripts/bootstrap.py`
-replaces it using `--author` and `--spdx`:
+Copier asks for the license when it creates the project and writes `LICENSE`:
 
-- `--spdx MIT` (default): writes the full MIT text with your name and the current year.
-- `--spdx Apache-2.0`: writes the full, unmodified Apache 2.0 text, which names no
-  copyright holder.
-- any other SPDX identifier: writes a placeholder to replace with the full text.
-- a `LICENSE` that no longer matches the template's is never overwritten.
+- MIT (default): full text, with the given copyright holder and the current year.
+- Apache 2.0: full, unmodified text, which names no copyright holder.
+- *Decide later*: a placeholder to replace with the full text. For another license,
+  copy the text from https://spdx.org/licenses/ to `LICENSE`.
+
+Updating the project with Copier never changes `LICENSE`.
 
 The harness demands a complete license only at the first release or when
 `production_deployed` is `true` in `policy/project-state.json`. Until then a missing

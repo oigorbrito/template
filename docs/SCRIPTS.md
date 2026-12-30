@@ -23,24 +23,6 @@ Códigos de saída:
 - `1`: um teste do projeto falhou, ou há `GAP` no modo que os exige.
 - `2`: `policy/project-state.json` está ausente ou não segue o esquema: campo desconhecido, ausente ou de tipo errado. A mensagem diz qual.
 
-## bootstrap.py
-
-Configura um projeto recém-criado: idioma, nome, descrição e licença. Depois roda o `harness.py`, mostra um resumo do resultado e lista os próximos passos, com a configuração de nome e e-mail do Git se ela faltar e a proteção da branch principal no GitHub. Pergunta o que não for informado nas opções.
-
-```bash
-python scripts/bootstrap.py
-```
-
-- `--name`: nome do projeto; a pergunta sugere o nome do repositório no GitHub ou, sem ele, o da pasta.
-- `--description`: descrição curta. Se ficar vazia, o `README.md` mantém o aviso `STATUS: UNDEFINED`.
-- `--author`: nome usado na licença MIT; o padrão é o `user.name` do Git ou, sem ele, o dono do repositório no GitHub.
-- `--spdx`: licença, como `MIT` (padrão) ou `Apache-2.0`. Veja `LICENSE-SELECT.md`.
-- `--lang`: `pt-BR` (padrão) ou `en`.
-
-Altera `README.md`, `LICENSE`, `policy/project-state.json` e os documentos traduzidos, e apaga `template-i18n/`. Uma licença ou um documento que você já mudou não é sobrescrito. Ao rodar de novo, o título e a descrição que já estão no `README.md` também ficam como estão, e o script avisa.
-
-Código de saída: o do `harness.py`. Se ele falhar, o relatório completo aparece no lugar do resumo.
-
 ## language.py
 
 Serve só para manter as traduções do próprio template. Em um projeto já configurado, não há o que conferir.

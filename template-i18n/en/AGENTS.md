@@ -51,5 +51,5 @@ These are the default until the project defines its own: edit or delete this sec
 ## Repository Map & Verification
 
 - `src/` — project implementation; `tests/` — project test suites (any language), run by the commands declared in `verify_commands` in `policy/project-state.json`
-- `scripts/` — harness, initial setup, and languages, described in `docs/SCRIPTS.md`; `scripts/tests/` — tests of the template itself
+- `scripts/` — harness and languages, described in `docs/SCRIPTS.md`; `scripts/tests/` — tests of the template itself
 - Canonical verification: `make verify` (or `python scripts/harness.py --run-tests` and `python -m unittest discover -s scripts/tests -v`)

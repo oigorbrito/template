@@ -11,17 +11,47 @@ Its goal is to start any new repository (regardless of language or stack) with:
 - reporting that never treats missing evidence as approval (`PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`);
 - a clear path to stronger controls as externally defined requirements become applicable.
 
-<!-- template-only -->
-## Getting it, giving feedback, and contributing
+## Creating a project
 
-1. Open https://github.com/oigorbrito/template, click *Use this template*, and then *Create a new repository*.
-2. Clone the new repository and follow the first-use checklist below. You need Git and Python 3.11 or newer.
-3. Check the result with `python scripts/harness.py`.
+You need [Git](https://git-scm.com/downloads) and [Python](https://www.python.org/downloads/) 3.11 or newer. Install [Copier](https://copier.readthedocs.io/) once per computer:
 
-The options, exit codes, and files used by each script are in `docs/SCRIPTS.md`.
+```bash
+python -m pip install copier
+```
 
-To report a defect or suggest an improvement to the template, open an issue at https://github.com/oigorbrito/template/issues. To propose a change, follow `CONTRIBUTING.md`.
-<!-- /template-only -->
+Then, for each project:
+
+1. If it goes to GitHub, create an empty repository at https://github.com/new, without a README or a license. For a local-only project, skip this step.
+2. Open the terminal in the folder where you keep your projects and run the command below, replacing `meu-projeto` with the name of the new folder:
+
+```bash
+python -m copier copy https://github.com/oigorbrito/template.git meu-projeto
+```
+
+3. Answer the questions; Enter accepts the suggestion. The chosen language applies to the documents and to the script messages.
+4. Follow the next steps shown at the end, which already have the links of your repository.
+
+Do not use the *Use this template* button: it copies the repository without asking the questions, and the project receives no updates.
+
+## Updating a project
+
+In the folder of a project created with Copier, with everything committed:
+
+```bash
+python -m copier update
+```
+
+The template fixes reach the project, and the changes you made are kept. The project's `README.md` explains what to do when both changed the same line.
+
+## Basic usage
+
+**STATUS: NOT_RELEASED**
+
+The template has no released versions. New projects and updates use the latest version of the main branch.
+
+## Feedback and contributing
+
+To report a defect or suggest an improvement to the template, open an issue at https://github.com/oigorbrito/template/issues. To propose a change, follow `CONTRIBUTING.md`. The script options and exit codes are in `docs/SCRIPTS.md`.
 
 ## Canonical verification
 
@@ -31,40 +61,6 @@ python -m unittest discover -s scripts/tests -v
 ```
 
 Both commands work on Linux and Windows. If `python` is not found, use `python3` (Linux) or `py` (Windows). `make` is optional: every target only wraps a `python` command listed in the `Makefile`.
-
-## First-use checklist
-
-Run the interactive bootstrap script:
-
-```bash
-python scripts/bootstrap.py
-```
-
-It first asks for the language, Portuguese or English. To choose English without the question, use `--lang en`. Documents and script messages stay in the chosen language, and the other version is removed. Result labels (`PASS`, `GAP`, ...) and code are the same in both languages.
-
-To change your mind before the first commit, undo the setup with `git restore .` and run the script again. That command discards every uncommitted change.
-
-Or complete these steps manually (the documents then stay in Portuguese):
-1. Replace the project name and purpose below.
-2. Before the first release or before the project goes online, replace the template's MIT license in `LICENSE` with your own (see `LICENSE-SELECT.md`).
-3. Update `policy/project-state.json` with observable facts only.
-4. Implement the project (e.g., in `src/`, `app/`, or `lib/`) and stack-specific tests (in `tests/` or equivalent), and declare the test command in `verify_commands` (see `docs/TESTING.md`).
-5. Protect the main branch on GitHub, in *Settings > Rules > Rulesets*; GitHub does not copy these rules from the template. Without them, a change can enter even with failing tests. Choose *New ruleset > Import a ruleset*, pick `.github/rulesets/protect-default-branch.json`, and click *Create*. `bootstrap.py` shows the link for your repository. In a private repository, GitHub enforces the rules only on paid plans.
-6. In a public repository, open *Settings > Advanced Security*, enable *Private vulnerability reporting* (used by `SECURITY.md`), and confirm that *Secret Protection* and *Push protection* are on. GitHub does not copy these settings from the template. In a private repository, put a contact e-mail in `SECURITY.md` instead of the reporting link.
-7. Optional: run `python -m pip install pre-commit` and then `python -m pre_commit install` to scan for secrets before each commit on this computer. The first time, it may download Go and takes a few minutes.
-8. Optional, in a public repository: enable OpenSSF Scorecard with the official workflow, at https://github.com/ossf/scorecard-action.
-
-## Project purpose
-
-**STATUS: UNDEFINED**
-
-Describe the project here before implementation is considered established.
-
-## Basic usage
-
-**STATUS: NOT_RELEASED**
-
-Before the first official release, replace this section with installation, configuration, and basic usage instructions.
 
 ## Defect reporting
 

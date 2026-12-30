@@ -1,0 +1,130 @@
+# Perguntas feitas ao criar um projeto / Questions asked when creating a project.
+# Uso / Usage: README.md. Documentation: https://copier.readthedocs.io/
+_min_copier_version: "9.19.0"
+
+# Files of the template itself. Setting this replaces Copier's default list, so it is repeated here.
+_exclude:
+  - copier.yml
+  - "~*"
+  - "*.py[co]"
+  - __pycache__
+  - .git
+  - .DS_Store
+  - /template-i18n
+  - /scripts/licenses
+  - /scripts/tests/test_copier.py
+
+# The license belongs to the project after it is written; updates never touch it.
+_skip_if_exists:
+  - LICENSE
+
+idioma:
+  type: str
+  help: Idioma dos documentos e das mensagens / Language of documents and messages
+  choices:
+    Português: pt-BR
+    English: en
+  default: pt-BR
+
+nome:
+  type: str
+  help: "{{ 'Project name' if idioma == 'en' else 'Nome do projeto' }}"
+  default: "{{ _folder_name }}"
+  validator: "{% if not nome.strip() %}{{ 'Type a name' if idioma == 'en' else 'Digite um nome' }}{% endif %}"
+
+descricao:
+  type: str
+  help: "{{ 'Short description (Enter to leave it for later)' if idioma == 'en' else 'Descrição curta (Enter para deixar para depois)' }}"
+  default: ""
+
+repositorio:
+  type: str
+  help: "{{ 'GitHub repository, as owner/name (Enter if there is none)' if idioma == 'en' else 'Repositório no GitHub, no formato dono/nome (Enter se não houver)' }}"
+  default: ""
+  validator: "{% if repositorio and not (repositorio | regex_search('^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$')) %}{{ 'Use owner/name, e.g. mary/shop' if idioma == 'en' else 'Use dono/nome, por exemplo maria/loja' }}{% endif %}"
+
+licenca:
+  type: str
+  help: "{{ 'License' if idioma == 'en' else 'Licença' }}"
+  choices:
+    MIT: MIT
+    Apache 2.0: Apache-2.0
+    Decidir depois / Decide later: depois
+  default: MIT
+
+titular:
+  type: str
+  help: "{{ 'Copyright holder named in the license' if idioma == 'en' else 'Titular dos direitos citado na licença' }}"
+  default: "{{ repositorio.split('/')[0] if repositorio else nome }}"
+  when: "{{ licenca == 'MIT' }}"
+
+_message_after_copy: |
+  {% set pasta = _copier_conf.dst_path -%}
+  {% if idioma == 'en' -%}
+  Project created: {{ nome }}
+
+  Next steps, one command at a time:
+    1. Open the project folder:
+       cd "{{ pasta }}"
+    2. Only if the folder is not a Git repository yet:
+       git init -b main
+    3. Save the project in Git:
+       git add -A
+       git commit -m "Create the project from the template"
+       If Git asks who you are, run the two commands it shows and repeat the commit.
+       To keep your e-mail private: https://github.com/settings/emails
+    4. Check the project:
+       python scripts/harness.py
+  {%- if repositorio %}
+    5. Send it to GitHub:
+       git push -u origin HEAD
+       If Git answers that origin does not exist, run this and repeat the push:
+       git remote add origin https://github.com/{{ repositorio }}.git
+    6. Protect the main branch: choose New ruleset > Import a ruleset, pick
+       .github/rulesets/protect-default-branch.json in the project folder, and click Create.
+       https://github.com/{{ repositorio }}/settings/rules
+    7. Public repository: enable Private vulnerability reporting, Secret Protection, and Push protection.
+       Private repository: put a contact e-mail in SECURITY.md.
+       https://github.com/{{ repositorio }}/settings/security_analysis
+  {%- endif %}
+
+  To receive template fixes later: python -m copier update
+  {%- else -%}
+  Projeto criado: {{ nome }}
+
+  Próximos passos, um comando de cada vez:
+    1. Abra a pasta do projeto:
+       cd "{{ pasta }}"
+    2. Só se a pasta ainda não for um repositório Git:
+       git init -b main
+    3. Salve o projeto no Git:
+       git add -A
+       git commit -m "Cria o projeto a partir do template"
+       Se o Git perguntar quem é você, rode os dois comandos que ele mostrar e repita o commit.
+       Para não expor o seu e-mail: https://github.com/settings/emails
+    4. Confira o projeto:
+       python scripts/harness.py
+  {%- if repositorio %}
+    5. Envie para o GitHub:
+       git push -u origin HEAD
+       Se o Git responder que origin não existe, rode isto e repita o push:
+       git remote add origin https://github.com/{{ repositorio }}.git
+    6. Proteja a branch principal: escolha New ruleset > Import a ruleset, selecione
+       .github/rulesets/protect-default-branch.json na pasta do projeto e clique em Create.
+       https://github.com/{{ repositorio }}/settings/rules
+    7. Repositório público: ative Private vulnerability reporting, Secret Protection e Push protection.
+       Repositório privado: coloque um e-mail de contato em SECURITY.md.
+       https://github.com/{{ repositorio }}/settings/security_analysis
+  {%- endif %}
+
+  Para receber depois as correções do template: python -m copier update
+  {%- endif %}
+
+_message_after_update: |
+  {% if idioma == 'en' -%}
+  Project updated. Review the changes with: git diff
+  If a file has <<<<<<< marks, keep the right text, delete the marks, and only then commit.
+  {%- else -%}
+  Projeto atualizado. Confira as mudanças com: git diff
+  Se um arquivo tiver marcas <<<<<<<, deixe o texto certo, apague as marcas e só então faça o commit.
+  {%- endif %}

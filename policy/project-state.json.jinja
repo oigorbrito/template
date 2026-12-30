@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "language": "{{ idioma }}",
+  "product_stage": "exploration",
+  "osps_baseline_version": "2026.08.28",
+  "osps_target_level": 1,
+  "project_kind": "code",
+  "maintainers_count": 1,
+  "consistent_users": "unknown",
+  "release": {
+    "made": false,
+    "version": null,
+    "evidence": null
+  },
+  "production_deployed": false,
+  "verify_commands": [],
+  "notes": {{ (nome ~ ": " ~ descricao if descricao else "Record observable facts only. The product stage does not determine OSPS maturity." if idioma == "en" else "Registre somente fatos observáveis. O estágio do produto não determina a maturidade OSPS.") | to_json(ensure_ascii=False) }},
+  "enforce_local_gaps": false
+}

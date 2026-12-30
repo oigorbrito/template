@@ -52,5 +52,5 @@ São o padrão até o projeto definir as próprias: edite ou apague esta seção
 ## Mapa do repositório e verificação
 
 - `src/` — implementação do projeto; `tests/` — testes do projeto (em qualquer linguagem), executados pelos comandos declarados em `verify_commands` no arquivo `policy/project-state.json`
-- `scripts/` — verificador, configuração inicial e idiomas, descritos em `docs/SCRIPTS.md`; `scripts/tests/` — testes do próprio template
+- `scripts/` — verificador e idiomas, descritos em `docs/SCRIPTS.md`; `scripts/tests/` — testes do próprio template
 - Verificação canônica: `make verify` (ou `python scripts/harness.py --run-tests` e `python -m unittest discover -s scripts/tests -v`)
