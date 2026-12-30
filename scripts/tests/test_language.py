@@ -204,7 +204,7 @@ class TemplateTranslationTests(unittest.TestCase):
 
     def test_every_document_has_a_translation(self):
         documents = {p.relative_to(ROOT).as_posix() for p in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"),
-                     *(ROOT / ".agents").rglob("*.md"), *(ROOT / ".github").rglob("*.md")]}
+                     *(ROOT / ".agents").rglob("*.md"), *(ROOT / ".claude").rglob("*.md"), *(ROOT / ".github").rglob("*.md")]}
         # One-line pointers to AGENTS.md, read only by tools.
         documents -= {"CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md"}
         self.assertEqual(documents - set(language.translated_documents()), set())

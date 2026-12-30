@@ -20,7 +20,7 @@ O verificador não inventa um limite numérico para "número grande de usuários
 
 O verificador reconhece estes gatilhos observáveis:
 
-1. **Primeiro lançamento observado** — `release.made=true` no arquivo de estado ou pelo menos uma tag no Git.
+1. **Primeiro lançamento observado** — `release.made=true` no arquivo de estado ou pelo menos uma tag no Git. Se a cópia local puder estar sem as tags (clone parcial), o resultado é `UNKNOWN_EXTERNAL`.
 2. **Número de mantenedores mudou** — usado para sugerir reavaliação, não promoção automática.
 3. **Nível alvo da OSPS mudou** — ativa os controles correspondentes que podem ser verificados localmente.
 4. **Projeto disponível para outras pessoas** — um lançamento, ou `production_deployed=true` no arquivo de estado (use quando o projeto ficar disponível online). Só então uma licença ausente ou provisória vira `GAP`. Esta é uma escolha local para projetos usados só na máquina de quem os criou: a própria OSPS espera uma licença em qualquer projeto de código aberto ativo, então adicione uma antes disso se o repositório for público.

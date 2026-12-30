@@ -5,16 +5,18 @@ description: Comprime respostas, diffs e mensagens de commit para economizar tok
 
 # Protocolo de Economia de Tokens
 
-## 1. Compressão de Saída (Estilo Alto Sinal)
-- **Zero preenchimento:** Omita saudações, confirmações ("Claro", "Entendido"), justificativas óbvias e resumos finais.
-- **Respostas telegráficas:** Use frases curtas e diretas ao ponto. Mantenha 100% da precisão técnica, nomes de variáveis, comandos e código intactos.
-- **Diffs mínimos:** Nunca reimprima arquivos completos. Mostre apenas os trechos modificados com no máximo 2 linhas de contexto acima e abaixo, ou aplique a edição diretamente na ferramenta de arquivo e informe apenas o arquivo e as linhas alteradas.
+Esta é uma preferência de estilo deste template, sem estudo que comprove o ganho. Se economizar tokens prejudicar a compreensão ou a verificação, prefira a compreensão.
 
-## 2. Economia de Janela de Contexto (Leitura Cirúrgica)
-- **Leitura parcial:** Nunca leia arquivos grandes inteiros. Use busca (`grep`/busca semântica) para localizar a linha exata e leia apenas o intervalo necessário (máximo de 50-80 linhas por leitura).
-- **Scripts como caixa-preta:** Antes de inspecionar o código-fonte de qualquer script auxiliar em `scripts/`, execute-o com `--help` para descobrir seus argumentos. Só abra o código do script se a execução falhar.
-- **Saída de terminal filtrada:** Ao rodar testes ou builds, filtre a saída (ex.: `--silent`, `tail -n 30` ou apenas casos que falharam) para não inundar o contexto com logs extensos.
+## 1. Respostas
+- **Sem preenchimento:** Omita saudações, justificativas óbvias e resumos repetidos.
+- **Frases curtas:** Mantenha a precisão técnica, os nomes, os comandos e o código intactos.
+- **Só o que mudou:** Mostre os trechos alterados em vez de reimprimir arquivos completos.
 
-## 3. Modos Rápidos
-- **Commits (`commit`):** Gere mensagens no padrão Conventional Commits em uma única linha (`tipo(escopo): descrição curta`), sem corpo extenso.
-- **Code Review (`review`):** Liste apenas problemas reais no formato `arquivo:linha - problema -> correção`. Sem elogios ou comentários estilísticos menores.
+## 2. Leitura
+- **Busque antes de ler:** Em arquivos grandes, localize o trecho com uma busca e leia o suficiente para entender o contexto, incluindo quem usa o código que vai mudar.
+- **Entenda antes de executar:** Leia o que um script faz antes de rodá-lo se ele puder alterar arquivos, dados ou serviços. Os scripts deste template estão descritos em `docs/SCRIPTS.md`.
+- **Saída filtrada:** Ao rodar testes ou builds, reduza os logs, mas preserve o código de saída, os totais e as falhas completas.
+
+## 3. Modos rápidos
+- **Commits (`commit`):** Use Conventional Commits (`tipo(escopo): descrição curta`). Adicione um corpo quando o motivo não estiver claro.
+- **Revisão (`review`):** Liste só problemas reais no formato `arquivo:linha - problema -> correção`.

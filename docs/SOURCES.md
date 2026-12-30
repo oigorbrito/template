@@ -50,6 +50,15 @@ Usado para: funcionamento de repositórios template e locais reconhecidos para i
 
 Usado também para: relato privado de vulnerabilidades e configuração do Dependabot.
 
+## Ferramentas de agentes
+
+- https://code.claude.com/docs/en/permissions
+- https://code.claude.com/docs/en/skills
+- https://learn.chatgpt.com/docs/build-skills
+- https://geminicli.com/docs/cli/skills/
+
+Usadas para: onde cada ferramenta procura skills e como impedir que o Claude Code leia segredos. Codex e Gemini CLI leem `.agents/skills/`; o Claude Code lê `.claude/skills/` e ignora um arquivo `.claudeignore`. O `.claude/settings.json` bloqueia só arquivos que costumam guardar segredos: bloquear pastas como `build/` também impediria editar código em uma pasta com esse nome. O bloqueio vale para as ferramentas de arquivo do Claude Code e não é uma barreira contra qualquer programa.
+
 ## Gitleaks
 
 - https://github.com/gitleaks/gitleaks
