@@ -28,7 +28,7 @@ python scripts/bootstrap.py
 
 Or complete these steps manually:
 1. Replace the project name and purpose below.
-2. Review the included MIT license in `LICENSE`; replace it if another license fits the project better (see `LICENSE-SELECT.md`).
+2. Replace the template's MIT license in `LICENSE` with your own license and copyright holder (see `LICENSE-SELECT.md`).
 3. Update `policy/project-state.json` with observable facts only.
 4. Implement the project (e.g., in `src/`, `app/`, or `lib/`) and stack-specific tests (in `tests/` or equivalent).
 5. Configure GitHub Repository Rules / branch protection outside the repository.

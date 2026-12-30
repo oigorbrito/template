@@ -17,13 +17,75 @@ STATE_FILE = ROOT / "policy" / "project-state.json"
 README_FILE = ROOT / "README.md"
 LICENSE_FILE = ROOT / "LICENSE"
 
+# Exact content shipped by the template. Bootstrap replaces only this content, so
+# anything a project has already written is preserved.
+TEMPLATE_TITLE = "# Evidence-Driven Repository Template"
+TEMPLATE_PURPOSE = (
+    "**STATUS: UNDEFINED**\n\n"
+    "Describe the project here before implementation is considered established."
+)
+TEMPLATE_LICENSE_HOLDER = "engfinecode"
+TEMPLATE_LICENSE_YEAR = 2026
+
+# Reported as a GAP by scripts/harness.py until the full license text is committed.
+LICENSE_PENDING_MARKER = "STATUS: LICENSE_TEXT_PENDING"
+
+MIT_TEXT = """MIT License
+
+Copyright (c) {year} {author}
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+"""
+
 
 def create_license_stub(spdx_id: str, author: str, year: int) -> str:
     return (
+        f"{LICENSE_PENDING_MARKER}\n"
         f"SPDX-License-Identifier: {spdx_id}\n"
         f"Copyright (c) {year} {author}\n\n"
         f"Refer to https://spdx.org/licenses/{spdx_id}.html for full legal text.\n"
+        "Replace this file with that text.\n"
     )
+
+
+def license_text(spdx_id: str, author: str, year: int) -> str:
+    """Full text for MIT; an explicitly pending stub for any other license."""
+    if spdx_id.upper() == "MIT":
+        return MIT_TEXT.format(year=year, author=author)
+    return create_license_stub(spdx_id, author, year)
+
+
+def is_template_license(text: str) -> bool:
+    return text == license_text("MIT", TEMPLATE_LICENSE_HOLDER, TEMPLATE_LICENSE_YEAR)
+
+
+def update_license(spdx_id: str, author: str, year: int) -> str:
+    """Write the chosen license unless the project already has its own; return a status line."""
+    if LICENSE_FILE.exists() and not is_template_license(LICENSE_FILE.read_text(encoding="utf-8")):
+        return ("[KEPT] LICENSE already differs from the template's; "
+                "license and author options were not applied to it.")
+    text = license_text(spdx_id, author, year)
+    LICENSE_FILE.write_text(text, encoding="utf-8")
+    if LICENSE_PENDING_MARKER in text:
+        return (f"[ACTION REQUIRED] LICENSE is a placeholder for {spdx_id}: replace it with the full text "
+                f"from https://spdx.org/licenses/{spdx_id}.html")
+    return f"[OK] LICENSE written: {spdx_id}, Copyright (c) {year} {author}"
 
 
 def update_project_state(name: str, maintainer: str, description: str) -> None:
@@ -38,11 +100,8 @@ def update_readme(name: str, description: str) -> None:
     if not README_FILE.exists():
         return
     content = README_FILE.read_text(encoding="utf-8")
-    content = content.replace(
-        "**STATUS: UNDEFINED**\n\nDescribe the project here before implementation is considered established.",
-        description,
-    )
-    content = content.replace("# Evidence-Driven Repository Template", f"# {name}")
+    content = content.replace(TEMPLATE_PURPOSE, description)
+    content = content.replace(TEMPLATE_TITLE, f"# {name}")
     README_FILE.write_text(content, encoding="utf-8")
 
 
@@ -83,9 +142,7 @@ def main() -> int:
     year = datetime.date.today().year
 
     # 1. License file
-    if not LICENSE_FILE.exists():
-        LICENSE_FILE.write_text(create_license_stub(spdx, author, year), encoding="utf-8")
-        print(f"[OK] LICENSE created with SPDX-License-Identifier: {spdx}")
+    print(update_license(spdx, author, year))
 
     # 2. Update state & docs
     update_project_state(name, author, description)
@@ -94,7 +151,7 @@ def main() -> int:
     update_readme(name, description)
     print("[OK] README.md updated.")
 
-    print("\nRunning repository harness:")
+    print("\nRunning repository harness:", flush=True)
     import subprocess
     res = subprocess.run([sys.executable, str(ROOT / "scripts" / "harness.py")])
     return res.returncode

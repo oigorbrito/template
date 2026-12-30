@@ -11,6 +11,14 @@ python -m unittest discover -s tests -v
 
 This template tests only the harness itself. Add your stack-specific tests and verification commands (e.g., `pytest`, `npm test`, `go test`, `dotnet test`, `cargo test`) as implementation emerges.
 
+`tests/test_bootstrap.py` also bootstraps a fresh copy of the repository and runs the harness and the template tests inside it, so a new project cannot start with a failing suite unnoticed.
+
+The checks that compare the real `README.md` and `LICENSE` with what `scripts/bootstrap.py` expects apply only to the template itself. They run in its CI; to run them locally:
+
+```bash
+GITHUB_REPOSITORY=oigorbrito/template python -m unittest discover -s tests -v
+```
+
 ## Maturity trigger
 
 - OSPS Level 2: automated tests must be run by CI before a change is accepted when required by the applicable control.
