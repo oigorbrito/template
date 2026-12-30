@@ -11,7 +11,7 @@ help:
 
 verify:
 	$(PYTHON) scripts/harness.py
-	$(PYTHON) -m unittest discover -s tests -v
+	$(PYTHON) -m unittest discover -s scripts/tests -v
 
 test: verify
 

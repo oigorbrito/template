@@ -10,7 +10,7 @@
 
 ```bash
 python scripts/harness.py
-python -m unittest discover -s tests -v
+python -m unittest discover -s scripts/tests -v
 ```
 
 6. Open a pull request describing the change and the executed evidence.

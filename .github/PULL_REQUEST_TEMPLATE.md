@@ -16,7 +16,7 @@ Report only checks executed against the current PR head (`PASS`, `GAP`, `UNKNOWN
 | Check | Command / evidence | Result | Notes |
 |---|---|---|---|
 | Repository harness | `python scripts/harness.py` | | |
-| Tests | `python -m unittest discover -s tests -v` | | |
+| Tests | `python -m unittest discover -s scripts/tests -v` | | |
 | Stack-specific checks | | | |
 
 ## Maturity and release impact

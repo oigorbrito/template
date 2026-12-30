@@ -7,7 +7,7 @@ from pathlib import Path
 import importlib.util
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("harness", ROOT / "scripts" / "harness.py")
 h = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = h
@@ -143,7 +143,6 @@ class HarnessTests(unittest.TestCase):
         cases = (
             ("OSPS-LE-02.01", {"LICENSE": "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a\ncopy of"}, h.PASS),
             ("OSPS-LE-02.01", {"LICENSE": "All rights reserved."}, h.UNKNOWN),
-            ("OSPS-LE-02.01", {}, h.GAP),
             ("OSPS-BR-03.01", {"README.md": "https://example.org http://localhost:8000"}, h.PASS),
             ("OSPS-BR-03.01", {"README.md": "Download from http://downloads.test/app"}, h.GAP),
             ("OSPS-QA-02.01", {"README.md": "x"}, h.NA),
@@ -153,6 +152,16 @@ class HarnessTests(unittest.TestCase):
         for control, files, expected in cases:
             with self.subTest(control=control, files=list(files)), tempfile.TemporaryDirectory() as tmpdir:
                 self.assertEqual(self.status(self.git_project(tmpdir, files), control), expected)
+
+    def test_license_is_demanded_only_at_release_or_when_online(self):
+        released = {"made": True, "version": "1.0.0", "evidence": None}
+        for files in ({}, {"LICENSE": h.LICENSE_PENDING_MARKER}):
+            with self.subTest(files=files), tempfile.TemporaryDirectory() as tmpdir:
+                root = self.git_project(tmpdir, files)
+                for control in ("OSPS-LE-03.01", "OSPS-LE-02.01"):
+                    self.assertEqual(self.status(root, control), h.NA)
+                    self.assertEqual(self.status(root, control, release=released), h.GAP)
+                    self.assertEqual(self.status(root, control, production_deployed=True), h.GAP)
 
     def test_multistack_test_detection(self):
         with tempfile.TemporaryDirectory() as tmpdir:

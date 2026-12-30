@@ -73,6 +73,7 @@
       }
     },
     "production_deployed": {
+      "description": "True once the project is available to users online.",
       "type": "boolean"
     },
     "notes": {

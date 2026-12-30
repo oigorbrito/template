@@ -316,15 +316,20 @@ def findings(state: dict, root: Path = ROOT) -> list[Finding]:
     # Local Level 1 evidence.
     f.append(Finding(PASS if (root/"CONTRIBUTING.md").exists() else GAP,
                      "OSPS-GV-03.01", "Contribution process is versioned." if (root/"CONTRIBUTING.md").exists() else "CONTRIBUTING.md is missing."))
-    if not recognized_license(root):
+    # Local adapter: a license is demanded only once other people can get the project.
+    license_required = released or state["production_deployed"]
+    license_incomplete = not recognized_license(root) or license_text_pending(root)
+    if license_incomplete and not license_required:
+        license_status, license_msg = NA, "No complete license yet; required at the first release or when production_deployed is true."
+    elif not recognized_license(root):
         license_status, license_msg = GAP, "Select and commit the project license in a recognized location."
     elif license_text_pending(root):
         license_status, license_msg = GAP, "LICENSE is a bootstrap placeholder; replace it with the full license text."
     else:
         license_status, license_msg = PASS, "Recognized license location exists."
     f.append(Finding(license_status, "OSPS-LE-03.01", license_msg))
-    if license_status == GAP:
-        f.append(Finding(GAP, "OSPS-LE-02.01", "No complete license text to evaluate."))
+    if license_incomplete:
+        f.append(Finding(license_status, "OSPS-LE-02.01", "No complete license text to evaluate."))
     elif free_license_recognized(root):
         f.append(Finding(PASS, "OSPS-LE-02.01", "License text matches a common OSI/FSF-approved license."))
     else:

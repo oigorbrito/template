@@ -15,7 +15,7 @@ Its goal is to start any new repository (regardless of language or stack) with:
 
 ```bash
 python scripts/harness.py
-python -m unittest discover -s tests -v
+python -m unittest discover -s scripts/tests -v
 ```
 
 Both commands work on Linux and Windows. If `python` is not found, use `python3` (Linux) or `py` (Windows). `make` is optional: every target only wraps a `python` command listed in the `Makefile`.
@@ -30,7 +30,7 @@ python scripts/bootstrap.py
 
 Or complete these steps manually:
 1. Replace the project name and purpose below.
-2. Replace the template's MIT license in `LICENSE` with your own license and copyright holder (see `LICENSE-SELECT.md`).
+2. Before the first release or before the project goes online, replace the template's MIT license in `LICENSE` with your own (see `LICENSE-SELECT.md`).
 3. Update `policy/project-state.json` with observable facts only.
 4. Implement the project (e.g., in `src/`, `app/`, or `lib/`) and stack-specific tests (in `tests/` or equivalent).
 5. Configure GitHub Repository Rules / branch protection outside the repository.
@@ -66,7 +66,7 @@ The normative security maturity target is `osps_target_level`, and every promoti
 
 Este repositório é um **harness inicial** agnóstico de stack, não uma afirmação de maturidade ou conformidade.
 
-- **Verificação canônica:** `python scripts/harness.py` e `python -m unittest discover -s tests -v`
+- **Verificação canônica:** `python scripts/harness.py` e `python -m unittest discover -s scripts/tests -v`
 - **Setup inicial:** `python scripts/bootstrap.py`
 - **Regra de evidência:** `IMPLEMENTED != EXECUTED, EXECUTED != VERIFIED` (consulte `AGENTS.md`).
 - **Estados:** `PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`.
