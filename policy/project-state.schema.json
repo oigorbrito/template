@@ -18,6 +18,13 @@
     "schema_version": {
       "const": 1
     },
+    "language": {
+      "description": "Main language of the documents and script messages; pt-BR when absent.",
+      "enum": [
+        "pt-BR",
+        "en"
+      ]
+    },
     "product_stage": {
       "type": "string"
     },

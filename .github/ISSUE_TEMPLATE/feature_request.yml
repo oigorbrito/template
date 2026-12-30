@@ -1,40 +1,40 @@
-name: "Feature / Change Request"
-description: "Propose a new capability or technical improvement with measurable criteria."
+name: "Pedido de funcionalidade ou mudança"
+description: "Proponha uma nova capacidade ou melhoria técnica com critérios mensuráveis."
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Every feature proposal should define clear, verifiable acceptance criteria.
+        Toda proposta deve definir critérios de aceitação claros e verificáveis.
   - type: textarea
     id: problem
     attributes:
-      label: "Problem or Use Case"
-      description: "What problem does this solve or what capability does it add?"
+      label: "Problema ou caso de uso"
+      description: "Que problema isto resolve ou que capacidade adiciona?"
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: "Proposed Solution"
-      description: "Technical description of the suggested approach."
+      label: "Solução proposta"
+      description: "Descrição técnica da abordagem sugerida."
     validations:
       required: true
   - type: textarea
     id: acceptance_criteria
     attributes:
-      label: "Verifiable Acceptance Criteria"
-      description: "How will we know with evidence that the task is complete and correct?"
+      label: "Critérios de aceitação verificáveis"
+      description: "Como saberemos, com evidência, que a tarefa está completa e correta?"
       placeholder: |
-        - [ ] Automated test suite runs and passes.
-        - [ ] Repository harness introduces no new GAPs.
-        - [ ] Relevant documentation is updated.
+        - [ ] Os testes automatizados rodam e passam.
+        - [ ] O verificador do repositório não mostra novos GAPs.
+        - [ ] A documentação relevante foi atualizada.
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: "Alternatives Considered"
-      description: "Other evaluated approaches and reasons for not choosing them."
+      label: "Alternativas consideradas"
+      description: "Outras abordagens avaliadas e os motivos para não escolhê-las."
     validations:
       required: false

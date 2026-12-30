@@ -3,11 +3,11 @@ PYTHON ?= python
 .PHONY: verify test bootstrap hooks help
 
 help:
-	@echo "Available commands:"
-	@echo "  make verify     - Run harness and template tests"
-	@echo "  make test       - Alias to verify"
-	@echo "  make bootstrap  - Interactive repository setup"
-	@echo "  make hooks      - Install local git pre-push hook"
+	@echo "Comandos / Commands:"
+	@echo "  make verify     - Verificador e testes do template / Harness and template tests"
+	@echo "  make test       - Igual a verify / Alias to verify"
+	@echo "  make bootstrap  - Configurar o projeto / Set up the project"
+	@echo "  make hooks      - Instalar o hook de pre-push / Install the pre-push hook"
 
 verify:
 	$(PYTHON) scripts/harness.py

@@ -1,15 +1,15 @@
-# Security Policy
+# Política de segurança
 
-## Reporting a vulnerability
+## Como relatar uma vulnerabilidade
 
-Do **not** report suspected vulnerabilities in a public issue.
+**Não** relate suspeitas de vulnerabilidade em uma issue pública.
 
-Use GitHub's private reporting form: [Report a vulnerability](../../security/advisories/new). Only the maintainers can read the report. Include the affected version or commit, the steps to reproduce, and the impact.
+Use o formulário privado do GitHub: [Relatar uma vulnerabilidade](../../security/advisories/new). Só quem mantém o projeto pode ler o relato. Informe a versão ou o commit afetado, os passos para reproduzir e o impacto.
 
-If the form is not available, open a public issue that only asks for a private contact, without any detail about the vulnerability.
+Se o formulário não estiver disponível, abra uma issue pública que apenas peça um contato privado, sem nenhum detalhe sobre a vulnerabilidade.
 
-## Supported versions
+## Versões com suporte
 
 **STATUS: NOT_RELEASED**
 
-Before or at the first official release, document the scope and duration of support for released versions when required by the applicable baseline.
+Antes do primeiro lançamento oficial, ou junto com ele, documente o escopo e a duração do suporte às versões lançadas, quando a baseline aplicável exigir.

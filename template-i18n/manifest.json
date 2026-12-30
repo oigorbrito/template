@@ -1,0 +1,78 @@
+{
+  ".agents/skills/handoff/SKILL.md": {
+    "pt-BR": "422888f2f160329c090e631d3d7b049b8563351f8da0d8587f931a2eae8e088f",
+    "en": "a25aea9498151e6bc0da6a895d1c2747a8e6fc8ac04392a2f11a2ef8894d1f4f"
+  },
+  ".agents/skills/systematic-debugging/SKILL.md": {
+    "pt-BR": "2e5f103ad71c9c8c6bb9731af7d86280210fc52ac3c14f303c7055c7a7761d91",
+    "en": "3b01d5de147a69c25c9ee272acc9f2ab04df5882934e06e45b75d8b902da11e6"
+  },
+  ".agents/skills/token-saver/SKILL.md": {
+    "pt-BR": "74d11c18e8bd8ee68cecf899448b370cc68a317c424844e67999982b7ebfad1f",
+    "en": "c47b88897bc30dfbc4bd7358b4bf4882cdc84ba94ee6a0af1f5b8e873ed81a69"
+  },
+  ".agents/skills/verify-before-done/SKILL.md": {
+    "pt-BR": "a6e899a219940cab979a12329c0d90fb36a40f8b96616f85889c896ed959a0b0",
+    "en": "9f390c763e138684cf9df18ddf5b3860b3de9c3797d949b1e258f3841b6e9bf4"
+  },
+  ".env.example": {
+    "pt-BR": "6833c2f5477c6d5468b0afb32b9ec01c5eb0f7459dae23326b748c7db43610a1",
+    "en": "870d3798a3e23258fe329af7a4dbc91d01a10fbfd2f5e311b602fe529392a9c2"
+  },
+  ".github/ISSUE_TEMPLATE/bug_report.yml": {
+    "pt-BR": "98e7dec1ec32135d56ef525fc230f86078ad6477d283dc34d692a80478cf6a69",
+    "en": "6388c6c42c30663268b8dd488d9b5f4d922c19a6117c4907a5e297965832662f"
+  },
+  ".github/ISSUE_TEMPLATE/feature_request.yml": {
+    "pt-BR": "17cdd06a373a9a7bc2ea5030de090a240589827f15659d454191010f342f8d25",
+    "en": "3271dcd425ab301604a9628d4d45c9635d5796315c32c8213d1a45fcff62c3de"
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+    "pt-BR": "41795e665c737d34f504c5d9b1431cf2f268ab93f5cc98b1eb079acbfba7f27b",
+    "en": "88d3de172519d47867314db3d1fa3d6f2cd87f3e02cccedbd9199b4d0e0bfdb1"
+  },
+  ".github/agents/reviewer.md": {
+    "pt-BR": "a70ea82b176234a147897f69ca457816991676fdde4e3ecfb346ccc8b59afbb8",
+    "en": "14590c517b1e2d5f8339ba2d3c774958e113ee7539ec4055ee34a1dcd20fd2c7"
+  },
+  "AGENTS.md": {
+    "pt-BR": "8ffad5aecb8b3bf181d58720cbb01e4813c4ddbef8921d3f65aba441c05dc225",
+    "en": "76043978fa0cf30d455a3d10fabb17f1fefac49d7a30135d4199d9923c32f016"
+  },
+  "CONTRIBUTING.md": {
+    "pt-BR": "468a0fcb980398643bdd12f2385a755aba51e2a00fc9da295db6bcb0afcb230d",
+    "en": "458478f383a06a94912d9d727f3db8a7b0b8c8d17c335d6b0fbc1bfb99e84183"
+  },
+  "LICENSE-SELECT.md": {
+    "pt-BR": "598c279e81dd7f34ca9a69d9085be00c4a3bc890e7f1104557826226733c0659",
+    "en": "2f831c8f41b1653ea10ab425d53674dcc0637e45263d0f12aa310e7936292b85"
+  },
+  "README.md": {
+    "pt-BR": "eb3ed10e4e228771c7c76ba36ba63643091e886be316b441a95e3db50453d1ed",
+    "en": "603a4b86bf823f44345b410b7ffff1ac66664e40f8cb5b2403652701f3178e22"
+  },
+  "SECURITY.md": {
+    "pt-BR": "faad052f5d1f6d9b46fd2977bfcd2c585f703d01d07a2a6e10c5249dbf651397",
+    "en": "cd69a8177a87f0bb38ce4cc62ac54ced9820c05f301c692b97cb5521bf1336ab"
+  },
+  "docs/ARCHITECTURE.md": {
+    "pt-BR": "daab8c8eef8ebef3c74db3fe5bbb6c9d98d49b2564ebe70d60edaea5310c38a7",
+    "en": "b1ea2dad28f0b33632bf253da47a27022a8756975103062881191744e76c8237"
+  },
+  "docs/MATURITY.md": {
+    "pt-BR": "1e1844f77c6cd1d2e72c1f1cdd640a97fec6b7dcc6c9deaa9499d39c02307bb2",
+    "en": "c379cd1ee5fbdb8a2c5b8750ce130ddb292a1002130e017b195b987146c97c08"
+  },
+  "docs/RELEASE.md": {
+    "pt-BR": "067098c36e73e5041b0203ccdcae9f0183d693075e42c75d49ac01b55ed76bf8",
+    "en": "87e731279f11f2aeac6e3fa268417c72df2608bd1e0d1f57532817e0fc9d1829"
+  },
+  "docs/SOURCES.md": {
+    "pt-BR": "63545aebbd839076fba9505b5b285bd721ddde87c8688a91b325c0071243f6af",
+    "en": "6ac49121442f11bf0f91620a3ddc2fa2030ed2dcc88030f3081246639fc0671f"
+  },
+  "docs/TESTING.md": {
+    "pt-BR": "36982286d4170d77bf7b47612abf68f134ac89c28173fb7f125ffb916c1bcc61",
+    "en": "c64b3ce871074e451038191051c1120ebc537ecf350c8fdbf31143e669462153"
+  }
+}
