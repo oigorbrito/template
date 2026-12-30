@@ -1,5 +1,4 @@
 import json
-import re
 import unittest
 from pathlib import Path
 
@@ -24,31 +23,16 @@ class AgentHarnessConfigTests(unittest.TestCase):
             for pattern in required_patterns:
                 self.assertIn(pattern, content, f"{rel} missing pattern: {pattern}")
 
-    def test_skills_have_valid_minimal_frontmatter(self):
-        skill_files = sorted((ROOT / ".agents" / "skills").glob("*/SKILL.md"))
-        self.assertGreaterEqual(len(skill_files), 4)
-        for skill_path in skill_files:
-            content = skill_path.read_text(encoding="utf-8")
-            match = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", content, re.S)
-            self.assertIsNotNone(match, f"Missing YAML frontmatter in {skill_path}")
-            lines = [line.strip() for line in match.group(1).splitlines() if line.strip()]
-            kv = dict(line.split(":", 1) for line in lines)
-            self.assertEqual(list(kv.keys()), ["name", "description"], f"Unexpected keys in {skill_path}")
-            self.assertEqual(kv["name"].strip(), skill_path.parent.name)
-            self.assertTrue(kv["description"].strip())
-
-    def test_claude_code_finds_every_skill(self):
-        """Claude Code reads .claude/skills; each file there points to the shared skill."""
-        def header(path):
-            return path.read_text(encoding="utf-8").replace("\r\n", "\n").split("---\n", 2)[1]
-
-        for skill in sorted((ROOT / ".agents" / "skills").glob("*/SKILL.md")):
-            rel = skill.relative_to(ROOT).as_posix()
-            bridge = ROOT / ".claude" / "skills" / skill.parent.name / "SKILL.md"
-            with self.subTest(skill=rel):
-                self.assertTrue(bridge.is_file(), f"create {bridge.relative_to(ROOT).as_posix()} pointing to {rel}")
-                self.assertEqual(header(bridge), header(skill), "copy the name and description from the shared skill")
-                self.assertIn(rel, bridge.read_text(encoding="utf-8"))
+    def test_branch_rules_require_the_verify_check(self):
+        rules = json.loads((ROOT / ".github" / "rulesets" / "protect-default-branch.json").read_text(encoding="utf-8"))
+        self.assertEqual((rules["target"], rules["enforcement"]), ("branch", "active"))
+        self.assertEqual(rules["conditions"]["ref_name"]["include"], ["~DEFAULT_BRANCH"])
+        found = {rule["type"]: rule.get("parameters", {}) for rule in rules["rules"]}
+        self.assertEqual(set(found), {"deletion", "non_fast_forward", "pull_request", "required_status_checks"})
+        checks = [c["context"] for c in found["required_status_checks"]["required_status_checks"]]
+        self.assertEqual(checks, ["verify"])
+        # GitHub never reports a check whose job does not exist, which would block every merge.
+        self.assertIn("\n  verify:\n", (ROOT / ".github" / "workflows" / "verify.yml").read_text(encoding="utf-8"))
 
     def test_claude_code_does_not_read_secret_files(self):
         settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))

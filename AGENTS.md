@@ -9,7 +9,7 @@ Estas instruções são um adaptador deste repositório, construído sobre contr
 
 Antes de modificar código ou documentação:
 
-1. Leia `policy/project-state.json`, `docs/MATURITY.md`, `docs/ARCHITECTURE.md` e `docs/TESTING.md`.
+1. Leia `policy/project-state.json` e, conforme a tarefa: `docs/TESTING.md` para testes e CI, `docs/ARCHITECTURE.md` para a estrutura do código, `docs/MATURITY.md` para lançamento e maturidade.
 2. Rode `python scripts/harness.py --run-tests` antes de afirmar que o repositório está pronto.
 3. Nunca converta evidência ausente, desatualizada, inacessível ou não executada em `PASS`.
 4. Use exatamente estes significados para os resultados:
@@ -52,7 +52,5 @@ São o padrão até o projeto definir as próprias: edite ou apague esta seção
 ## Mapa do repositório e verificação
 
 - `src/` — implementação do projeto; `tests/` — testes do projeto (em qualquer linguagem), executados pelos comandos declarados em `verify_commands` no arquivo `policy/project-state.json`
-- `scripts/` — `harness.py`, `bootstrap.py`, `install-hooks.py`, `language.py` (as mensagens dos scripts são traduzidas em `messages.pt-BR.json`); `scripts/tests/` — testes do próprio template
-- `policy/` — `project-state.json`; `docs/` — `MATURITY.md`, `ARCHITECTURE.md`, `TESTING.md`, `SCRIPTS.md` (opções e códigos de saída dos scripts)
-- `.agents/skills/` — skills para agentes neste repositório; `.claude/skills/` só aponta para elas, porque o Claude Code não lê a outra pasta. Ao criar ou mudar o nome ou a descrição de uma skill, atualize as duas
+- `scripts/` — verificador, configuração inicial e idiomas, descritos em `docs/SCRIPTS.md`; `scripts/tests/` — testes do próprio template
 - Verificação canônica: `make verify` (ou `python scripts/harness.py --run-tests` e `python -m unittest discover -s scripts/tests -v`)

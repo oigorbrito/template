@@ -50,7 +50,7 @@ Alguns requisitos não podem ser provados só com arquivos, como MFA, aplicaçã
 
 O verificador informa cada um dos 24 requisitos de nível 1 da OSPS Baseline v2026.08.28, qualquer que seja o nível alvo. Um requisito que ele não consegue provar na execução atual aparece como `UNKNOWN_EXTERNAL` e é contado em `NOT_VERIFIED_LOCALLY`. Portanto, `LOCAL_GAPS=0` significa que nenhuma verificação local falhou, não que o projeto atende ao nível 1.
 
-Várias verificações locais são heurísticas (injeção em scripts de workflow, gatilhos com privilégios, nomes de arquivos que guardam segredos, arquivos compilados, texto da licença). O `PASS` delas significa que nenhum padrão conhecido de problema foi encontrado. Os níveis 2 e 3 são cobertos só em parte.
+Várias verificações locais são heurísticas (nomes de arquivos que guardam segredos, arquivos compilados, texto da licença). O `PASS` delas significa que nenhum padrão conhecido de problema foi encontrado. Os níveis 2 e 3 são cobertos só em parte.
 
 ## Regra de reavaliação
 

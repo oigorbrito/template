@@ -144,7 +144,7 @@ HARNESS_TEST_FILES = frozenset({"test_agent_harness_config.py", "test_bootstrap.
 
 
 TEMPLATE_SCRIPTS = frozenset({
-    *(f"scripts/{name}.py" for name in ("bootstrap", "harness", "install-hooks", "language")),
+    *(f"scripts/{name}.py" for name in ("bootstrap", "harness", "language")),
     *(f"scripts/tests/{name}" for name in HARNESS_TEST_FILES),
 })
 # Folders whose files do not implement the project; hidden folders are also skipped.
@@ -304,62 +304,27 @@ LEVEL_1_REQUIREMENTS = frozenset({
     "OSPS-VM-02.01",
 })
 
-# Values an outside contributor controls (branch names, titles, messages, ...).
-UNTRUSTED_CONTEXT = re.compile(
-    r"\$\{\{[^}]*\b(?:github\.head_ref|github\.ref_name"
-    r"|github\.event\.[\w.*\[\]-]*\b(?:title|body|message|name|email|ref|label|page_name|default_branch))\b")
-PRIVILEGED_TRIGGER = re.compile(r"\b(?:pull_request_target|workflow_run)\b")
-UNTRUSTED_CHECKOUT = re.compile(r"github\.event\.(?:pull_request\.head|workflow_run\.head_)|github\.head_ref")
 SECRET_SCANNERS = re.compile(r"\b(?:gitleaks|betterleaks|trufflehog|detect-secrets|ggshield)\b", re.I)
+WORKFLOW_ANALYZERS = re.compile(r"\b(?:zizmor|poutine)\b", re.I)
 
 
-BRACKET_ACCESS = re.compile(r"""\[\s*(['"])([\w-]+)\1\s*\]""")
-
-
-def workflow_lines(path: Path) -> list[str]:
-    """Lines without comments, with github.event['x'] rewritten as the equivalent github.event.x."""
-    return [BRACKET_ACCESS.sub(r".\2", line) for line in read_text(path).splitlines() if not line.lstrip().startswith("#")]
-
-
-def local_actions(root: Path) -> list[Path]:
-    """Definitions of the composite actions kept in this repository."""
-    return sorted([p for name in ("action.yml", "action.yaml") for p in (root / name, *(root / ".github").rglob(name)) if p.is_file()])
-
-
-def script_lines(lines: list[str]) -> list[str]:
-    """Lines of `run:` and `script:` values, found by indentation (no YAML parser in stdlib)."""
-    found: list[str] = []
-    indent = None
-    for line in lines:
-        if indent is not None and (not line.strip() or len(line) - len(line.lstrip()) > indent):
-            found.append(line)
-            continue
-        match = re.match(r"^(\s*(?:-\s+)?)(?:run|script):", line)
-        indent = len(match.group(1)) if match else None
-        if match:
-            found.append(line)
-    return found
+def workflow_text(root: Path) -> str:
+    """Text of every workflow, without comment lines."""
+    folder = root / ".github" / "workflows"
+    lines = [line for p in sorted(folder.glob("*.y*ml")) for line in read_text(p).splitlines()] if folder.is_dir() else []
+    return "\n".join(line for line in lines if not line.lstrip().startswith("#"))
 
 
 def workflow_findings(root: Path) -> list[Finding]:
-    folder = root / ".github" / "workflows"
-    workflows = {p: workflow_lines(p) for p in sorted(folder.glob("*.y*ml"))} if folder.is_dir() else {}
-    actions = {p: workflow_lines(p) for p in local_actions(root)}
-    if not workflows and not actions:
-        return [Finding(NA, "OSPS-BR-01.01", _("No GitHub Actions workflow found.")),
-                Finding(NA, "OSPS-BR-01.03", _("No GitHub Actions workflow found."))]
-    injected = [p for p, lines in {**workflows, **actions}.items() if any(UNTRUSTED_CONTEXT.search(x) for x in script_lines(lines))]
-    privileged = [p for p, lines in workflows.items() if PRIVILEGED_TRIGGER.search("\n".join(lines))]
-    exposed = [p for p in privileged if UNTRUSTED_CHECKOUT.search("\n".join(workflows[p]))]
-    result = [Finding(GAP, "OSPS-BR-01.01", _("Untrusted input is expanded inside a script; pass it through env: instead: {}").format(listed(injected, root)))
-              if injected else Finding(PASS, "OSPS-BR-01.01", _("No known untrusted input is expanded inside workflow scripts."))]
-    if exposed:
-        result.append(Finding(GAP, "OSPS-BR-01.03", _("A privileged trigger uses contributor-controlled code: {}").format(listed(exposed, root))))
-    elif privileged:
-        result.append(Finding(UNKNOWN, "OSPS-BR-01.03", _("Review that privileged triggers never run contributor code: {}").format(listed(privileged, root))))
-    else:
-        result.append(Finding(PASS, "OSPS-BR-01.03", _("No workflow uses a trigger that exposes credentials to contributor code.")))
-    return result
+    """The analysis itself is done by zizmor in CI; without running it, nothing here is a PASS."""
+    controls = ("OSPS-BR-01.01", "OSPS-BR-01.03")
+    folder = root / ".github"
+    if not any(folder.glob("workflows/*.y*ml")) and not any((root / d).is_file() for d in ("action.yml", "action.yaml")) \
+            and not any(folder.rglob("action.y*ml")):
+        return [Finding(NA, c, _("No GitHub Actions workflow found.")) for c in controls]
+    if not WORKFLOW_ANALYZERS.search(workflow_text(root)):
+        return [Finding(GAP, c, _("No workflow security analyzer, such as zizmor, runs in CI.")) for c in controls]
+    return [Finding(UNKNOWN, c, _("A workflow mentions a workflow security analyzer; confirm in GitHub Actions that it ran and passed.")) for c in controls]
 
 
 def is_sensitive_file(path: Path) -> bool:
@@ -378,9 +343,7 @@ def secret_finding(root: Path, files: list[Path] | None) -> Finding:
     sensitive = [p for p in files if is_sensitive_file(p)]
     if sensitive:
         return Finding(GAP, control, _("Files that usually hold secrets are not ignored by Git: {}").format(listed(sensitive, root)))
-    folder = root / ".github" / "workflows"
-    text = "\n".join("\n".join(workflow_lines(p)) for p in folder.glob("*.y*ml")) if folder.is_dir() else ""
-    if not SECRET_SCANNERS.search(text):
+    if not SECRET_SCANNERS.search(workflow_text(root)):
         return Finding(GAP, control, _("No secret scanner runs in CI."))
     return Finding(UNKNOWN, control, _("No secret-bearing files found and a workflow mentions a secret scanner; confirm in GitHub Actions that the scan ran and passed."))
 

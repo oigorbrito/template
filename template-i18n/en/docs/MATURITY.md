@@ -50,7 +50,7 @@ Some requirements cannot be proven from files alone, including MFA, repository r
 
 The harness reports every one of the 24 Level 1 requirements of OSPS Baseline v2026.08.28, whichever target level is set. A requirement it cannot prove in the current run appears as `UNKNOWN_EXTERNAL` and is counted in `NOT_VERIFIED_LOCALLY`. `LOCAL_GAPS=0` therefore means that no local check failed, not that the project meets Level 1.
 
-Several local checks are heuristics (workflow script injection, privileged triggers, secret-bearing file names, compiled files, license wording). Their `PASS` means that no known problem pattern was found. Levels 2 and 3 are only partly covered.
+Several local checks are heuristics (secret-bearing file names, compiled files, license wording). Their `PASS` means that no known problem pattern was found. Levels 2 and 3 are only partly covered.
 
 ## Reassessment rule
 

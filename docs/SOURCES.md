@@ -15,7 +15,7 @@ Usada para: níveis de maturidade; orientação de contribuição; local da lice
 - https://github.com/ossf/scorecard
 - https://github.com/ossf/scorecard-action
 
-Usado para: avaliação automática e recorrente da saúde de segurança do repositório. O workflow fornecido é um exemplo e precisa ser fixado e configurado antes de ser ativado.
+Usado para: avaliação automática e recorrente da saúde de segurança do repositório. É opcional; use o workflow oficial. Ele não substitui o verificador: na versão 5.7.0, a própria OpenSSF informa cobertura completa de 4 dos 24 requisitos de nível 1 da OSPS.
 
 ## NIST SSDF
 
@@ -76,11 +76,28 @@ Usado também para: relato privado de vulnerabilidades e configuração do Depen
 ## Ferramentas de agentes
 
 - https://code.claude.com/docs/en/permissions
-- https://code.claude.com/docs/en/skills
-- https://learn.chatgpt.com/docs/build-skills
-- https://geminicli.com/docs/cli/skills/
 
-Usadas para: onde cada ferramenta procura skills e como impedir que o Claude Code leia segredos. Codex e Gemini CLI leem `.agents/skills/`; o Claude Code lê `.claude/skills/` e ignora um arquivo `.claudeignore`. O `.claude/settings.json` bloqueia só arquivos que costumam guardar segredos: bloquear pastas como `build/` também impediria editar código em uma pasta com esse nome. O bloqueio vale para as ferramentas de arquivo do Claude Code e não é uma barreira contra qualquer programa.
+Usada para: como impedir que o Claude Code leia segredos. Ele ignora um arquivo `.claudeignore`. O `.claude/settings.json` bloqueia só arquivos que costumam guardar segredos: bloquear pastas como `build/` também impediria editar código em uma pasta com esse nome. O bloqueio vale para as ferramentas de arquivo do Claude Code e não é uma barreira contra qualquer programa.
+
+## Skills
+
+- https://arxiv.org/html/2602.12670
+- https://bartlomiejkrupa.dev/articles/does-superpowers-beat-no-plugin/
+
+Usadas para: não trazer skills. O SkillsBench mediu +4,5 pontos em engenharia de software, o menor ganho entre as áreas, e nenhum ganho médio em skills escritas pelo próprio modelo. Em 192 execuções com tarefas pequenas, o pacote superpowers só teve um ganho claro. As skills que o template trazia nunca foram medidas.
+
+## zizmor
+
+- https://docs.zizmor.sh/
+- https://arxiv.org/html/2601.14455
+
+Usado para: análise de segurança dos workflows no CI, no lugar das regras próprias do verificador. Em uma comparação feita em 2026-12-30 com três injeções plantadas, o verificador aprovou uma delas por engano e o zizmor apontou as três. O estudo compara nove analisadores: o zizmor tem a cobertura mais ampla, mas mistura achados de baixa confiança, por isso só a gravidade alta bloqueia.
+
+## pre-commit
+
+- https://pre-commit.com/
+
+Usado para: buscar segredos antes do commit, no lugar de um instalador de hooks próprio.
 
 ## Gitleaks
 

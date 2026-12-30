@@ -7,7 +7,7 @@ help:
 	@echo "  make verify     - Verificador, testes do projeto e do template / Harness, project and template tests"
 	@echo "  make test       - Igual a verify / Alias to verify"
 	@echo "  make bootstrap  - Configurar o projeto / Set up the project"
-	@echo "  make hooks      - Instalar o hook de pre-push / Install the pre-push hook"
+	@echo "  make hooks      - Buscar segredos antes de cada commit / Scan for secrets before each commit"
 
 verify:
 	$(PYTHON) scripts/harness.py --run-tests
@@ -19,4 +19,5 @@ bootstrap:
 	$(PYTHON) scripts/bootstrap.py
 
 hooks:
-	$(PYTHON) scripts/install-hooks.py
+	$(PYTHON) -m pip install pre-commit
+	$(PYTHON) -m pre_commit install

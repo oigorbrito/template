@@ -1,0 +1,9 @@
+# https://docs.zizmor.sh/configuration/
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # GitHub's own actions may use a tag, as in its documentation; any other needs a commit SHA.
+        "actions/*": ref-pin
+        "github/*": ref-pin
+        "*": hash-pin

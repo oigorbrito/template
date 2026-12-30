@@ -8,7 +8,7 @@ These instructions are a repository adapter built on externally defined controls
 
 Before modifying code or documentation:
 
-1. Read `policy/project-state.json`, `docs/MATURITY.md`, `docs/ARCHITECTURE.md`, and `docs/TESTING.md`.
+1. Read `policy/project-state.json` and, depending on the task: `docs/TESTING.md` for tests and CI, `docs/ARCHITECTURE.md` for the code structure, `docs/MATURITY.md` for releases and maturity.
 2. Run `python scripts/harness.py --run-tests` before claiming the repository is ready.
 3. Never convert missing, stale, inaccessible, or unexecuted evidence into `PASS`.
 4. Use these exact meanings for findings:
@@ -51,7 +51,5 @@ These are the default until the project defines its own: edit or delete this sec
 ## Repository Map & Verification
 
 - `src/` — project implementation; `tests/` — project test suites (any language), run by the commands declared in `verify_commands` in `policy/project-state.json`
-- `scripts/` — `harness.py`, `bootstrap.py`, `install-hooks.py`, `language.py` (script messages are translated in `messages.pt-BR.json`); `scripts/tests/` — tests of the template itself
-- `policy/` — `project-state.json`; `docs/` — `MATURITY.md`, `ARCHITECTURE.md`, `TESTING.md`, `SCRIPTS.md` (script options and exit codes)
-- `.agents/skills/` — workspace agent skills; `.claude/skills/` only points to them, because Claude Code does not read the other folder. When you create a skill or change its name or description, update both
+- `scripts/` — harness, initial setup, and languages, described in `docs/SCRIPTS.md`; `scripts/tests/` — tests of the template itself
 - Canonical verification: `make verify` (or `python scripts/harness.py --run-tests` and `python -m unittest discover -s scripts/tests -v`)
