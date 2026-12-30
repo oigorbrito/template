@@ -6,10 +6,10 @@
 2. Trabalhe em uma branch, em vez de fazer commit direto na branch principal.
 3. Mantenha as mudanças com escopo definido e fáceis de revisar.
 4. Adicione ou atualize testes quando o comportamento mudar.
-5. Rode a verificação canônica localmente (além dos testes da sua stack):
+5. Rode a verificação canônica localmente; ela inclui os testes do projeto declarados em `verify_commands`:
 
 ```bash
-python scripts/harness.py
+python scripts/harness.py --run-tests
 python -m unittest discover -s scripts/tests -v
 ```
 

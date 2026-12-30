@@ -13,6 +13,7 @@
     "evidence": null
   },
   "production_deployed": false,
+  "verify_commands": [],
   "notes": "Registre somente fatos observáveis. O estágio do produto não determina a maturidade OSPS.",
   "enforce_local_gaps": false
 }

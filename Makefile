@@ -4,13 +4,13 @@ PYTHON ?= python
 
 help:
 	@echo "Comandos / Commands:"
-	@echo "  make verify     - Verificador e testes do template / Harness and template tests"
+	@echo "  make verify     - Verificador, testes do projeto e do template / Harness, project and template tests"
 	@echo "  make test       - Igual a verify / Alias to verify"
 	@echo "  make bootstrap  - Configurar o projeto / Set up the project"
 	@echo "  make hooks      - Instalar o hook de pre-push / Install the pre-push hook"
 
 verify:
-	$(PYTHON) scripts/harness.py
+	$(PYTHON) scripts/harness.py --run-tests
 	$(PYTHON) -m unittest discover -s scripts/tests -v
 
 test: verify

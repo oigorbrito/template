@@ -6,10 +6,10 @@
 2. Work in a branch rather than committing directly to the primary branch.
 3. Keep changes scoped and reviewable.
 4. Add or update tests when behavior changes.
-5. Run the canonical verification locally (plus your stack's test suite):
+5. Run the canonical verification locally; it includes the project tests declared in `verify_commands`:
 
 ```bash
-python scripts/harness.py
+python scripts/harness.py --run-tests
 python -m unittest discover -s scripts/tests -v
 ```
 

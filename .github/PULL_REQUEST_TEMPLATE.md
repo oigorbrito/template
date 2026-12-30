@@ -15,9 +15,9 @@ Informe só verificações executadas no commit mais recente deste PR (`PASS`, `
 
 | Verificação | Comando / evidência | Resultado | Observações |
 |---|---|---|---|
-| Verificador do repositório | `python scripts/harness.py` | | |
-| Testes | `python -m unittest discover -s scripts/tests -v` | | |
-| Verificações da stack | | | |
+| Verificador e testes do projeto | `python scripts/harness.py --run-tests` | | |
+| Testes do template | `python -m unittest discover -s scripts/tests -v` | | |
+| Validação em uso real | Ambiente, passos e resultado, ou "não validado em uso real" | | |
 
 ## Impacto em maturidade e lançamento
 

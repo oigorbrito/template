@@ -24,7 +24,7 @@ O verificador reconhece estes gatilhos observáveis:
 2. **Número de mantenedores mudou** — usado para sugerir reavaliação, não promoção automática.
 3. **Nível alvo da OSPS mudou** — ativa os controles correspondentes que podem ser verificados localmente.
 4. **Projeto disponível para outras pessoas** — um lançamento, ou `production_deployed=true` no arquivo de estado (use quando o projeto ficar disponível online). Só então uma licença ausente ou provisória vira `GAP`. Esta é uma escolha local para projetos usados só na máquina de quem os criou: a própria OSPS espera uma licença em qualquer projeto de código aberto ativo, então adicione uma antes disso se o repositório for público.
-5. **Implementação do projeto presente** — os testes próprios do projeto não podem mais ficar vazios.
+5. **Implementação do projeto presente** — os testes do projeto precisam existir e estar declarados em `verify_commands`; o resultado só é `PASS` quando eles rodam e passam.
 
 ## Regra de transição de estado
 
@@ -48,7 +48,7 @@ Alguns requisitos não podem ser provados só com arquivos, como MFA, aplicaçã
 
 ## Cobertura do nível 1
 
-O verificador informa cada um dos 24 requisitos de nível 1 da OSPS Baseline v2026.08.28, qualquer que seja o nível alvo. Um requisito que ele não consegue verificar aparece como `UNKNOWN_EXTERNAL` e é contado em `NOT_VERIFIED_LOCALLY`. Portanto, `LOCAL_GAPS=0` significa que nenhuma verificação local falhou, não que o projeto atende ao nível 1.
+O verificador informa cada um dos 24 requisitos de nível 1 da OSPS Baseline v2026.08.28, qualquer que seja o nível alvo. Um requisito que ele não consegue provar na execução atual aparece como `UNKNOWN_EXTERNAL` e é contado em `NOT_VERIFIED_LOCALLY`. Portanto, `LOCAL_GAPS=0` significa que nenhuma verificação local falhou, não que o projeto atende ao nível 1.
 
 Várias verificações locais são heurísticas (injeção em scripts de workflow, gatilhos com privilégios, nomes de arquivos que guardam segredos, arquivos compilados, texto da licença). O `PASS` delas significa que nenhum padrão conhecido de problema foi encontrado. Os níveis 2 e 3 são cobertos só em parte.
 

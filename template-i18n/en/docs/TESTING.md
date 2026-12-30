@@ -3,13 +3,30 @@
 ## Canonical local verification
 
 ```bash
-python scripts/harness.py
+python scripts/harness.py --run-tests
 python -m unittest discover -s scripts/tests -v
 ```
 
+## Project tests
+
+Declare the commands that test your project in `verify_commands`, in `policy/project-state.json`. Each command is a list: the program and then each argument. Example for Node.js:
+
+```json
+"verify_commands": [
+  ["npm", "ci"],
+  ["npm", "test"]
+]
+```
+
+Other examples: `["python", "-m", "unittest", "discover", "-s", "tests"]`, `["go", "test", "./..."]`, `["cargo", "test"]`, `["dotnet", "test"]`, `["./gradlew", "test"]`. The same commands work on Windows and Linux, because the harness finds `npm.cmd` or `gradlew.bat` when needed. Commands do not go through a shell; to use `&&` or `|`, put them in a script and declare the script.
+
+`python scripts/harness.py --run-tests` runs the commands in order and stops at the first failure, which always makes the verification fail. Without `--run-tests` the result is `UNKNOWN_EXTERNAL`, because nothing was executed. `PASS` means that the commands succeeded; the harness does not judge whether the tests are sufficient.
+
+The `project-tests` job runs the same commands on Linux and Windows and must pass before a merge. If the project needs something installed first, add the steps to that job. If it does not work on one of the systems, remove that system from the `os` list.
+
 ## Current test scope
 
-The template's own tests are in `scripts/tests/` and need only Python. `tests/` is reserved for the project, in any language, so a missing project dependency cannot break the template checks. Add your stack-specific tests and verification commands (e.g., `pytest`, `npm test`, `go test`, `dotnet test`, `cargo test`) as implementation emerges.
+The template's own tests are in `scripts/tests/` and need only Python. `tests/` is reserved for the project, in any language, so a missing project dependency cannot break the template checks.
 
 `scripts/tests/test_bootstrap.py` also bootstraps a fresh copy of the repository and runs the harness and the template tests inside it, so a new project cannot start with a failing suite unnoticed.
 
@@ -27,7 +44,7 @@ python -m unittest discover -s scripts/tests -v
 Remove-Item Env:GITHUB_REPOSITORY
 ```
 
-CI runs the same commands on Linux and on Windows (Windows PowerShell 5.1). macOS is not tested.
+CI runs the template tests on Linux and on Windows (Windows PowerShell 5.1). macOS is not tested.
 
 ## Secret scanning
 

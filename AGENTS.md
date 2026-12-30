@@ -10,19 +10,22 @@ Estas instruções são um adaptador deste repositório, construído sobre contr
 Antes de modificar código ou documentação:
 
 1. Leia `policy/project-state.json`, `docs/MATURITY.md`, `docs/ARCHITECTURE.md` e `docs/TESTING.md`.
-2. Rode `python scripts/harness.py` antes de afirmar que o repositório está pronto.
+2. Rode `python scripts/harness.py --run-tests` antes de afirmar que o repositório está pronto.
 3. Nunca converta evidência ausente, desatualizada, inacessível ou não executada em `PASS`.
 4. Use exatamente estes significados para os resultados:
-   - `PASS`: a evidência foi encontrada ou executada e atende à verificação local.
+   - `PASS`: a evidência foi observada ou executada nesta verificação e atende ao requisito local. A existência de um arquivo não prova que o que ele descreve foi executado.
    - `GAP`: um requisito local aplicável não foi atendido.
-   - `UNKNOWN_EXTERNAL`: o requisito depende de um estado do repositório ou da plataforma que este verificador não consegue provar localmente.
+   - `UNKNOWN_EXTERNAL`: esta execução não provou o requisito, porque ele depende da plataforma ou de algo que não foi executado agora.
    - `NOT_APPLICABLE`: o gatilho documentado não está ativo no momento.
 5. Rótulos de produto como `prototype`, `MVP` ou `production` são só descritivos. Eles não promovem a maturidade OSPS.
 6. Se um lançamento for observado (arquivo de estado ou tag do Git), rode as verificações condicionadas a lançamento e informe cada novo gap aplicável.
 7. Se o número de mantenedores ou a população de usuários mudar de forma relevante, sinalize `MATURITY_REASSESSMENT_REQUIRED`; nunca promova o nível alvo em silêncio.
 8. Não adicione nenhuma afirmação de segurança, lançamento, arquitetura ou conformidade sem evidência versionada ou verificável externamente.
-9. Prefira a menor mudança que feche um gap documentado. Não adicione controles só pela aparência.
-10. Depois de mudanças relevantes no projeto, rode de novo o verificador e os testes.
+9. Escolha a solução pela evidência, não pelo tamanho da mudança. Não adicione controles só pela aparência.
+10. Em decisões difíceis de reverter, ou que afetem segurança, dados ou a forma de usar o projeto, registre em `docs/ARCHITECTURE.md` ou no pull request: a pergunta, as alternativas reais comparadas, a evidência e seus limites, a escolha, e como detectar e desfazer uma falha.
+11. Informe separadamente o nível de evidência alcançado: compila; testes automatizados aprovados; validado em uso real. Um nível não prova o seguinte.
+12. Só declare validação em uso real informando ambiente, passos e resultado observado. Sem isso, escreva "não validado em uso real".
+13. Depois de mudanças relevantes no projeto, rode de novo o verificador e os testes.
 
 ## Idioma
 
@@ -33,8 +36,8 @@ Antes de modificar código ou documentação:
 
 ## Mapa do repositório e verificação
 
-- `src/` — implementação do projeto; `tests/` — testes do projeto (em qualquer linguagem)
+- `src/` — implementação do projeto; `tests/` — testes do projeto (em qualquer linguagem), executados pelos comandos declarados em `verify_commands` no arquivo `policy/project-state.json`
 - `scripts/` — `harness.py`, `bootstrap.py`, `install-hooks.py`, `language.py` (as mensagens dos scripts são traduzidas em `messages.pt-BR.json`); `scripts/tests/` — testes do próprio template
 - `policy/` — `project-state.json`; `docs/` — `MATURITY.md`, `ARCHITECTURE.md`, `TESTING.md`
 - `.agents/skills/` — skills para agentes neste repositório
-- Verificação canônica: `make verify` (ou `python scripts/harness.py` e `python -m unittest discover -s scripts/tests -v`)
+- Verificação canônica: `make verify` (ou `python scripts/harness.py --run-tests` e `python -m unittest discover -s scripts/tests -v`)

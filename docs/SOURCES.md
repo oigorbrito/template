@@ -31,6 +31,13 @@ Usado para: práticas de desenvolvimento seguro organizadas em preparar a organi
 
 Usada para: base empírica para controle de versão abrangente, feedback automatizado de build e testes, CI, testes contínuos e versionamento de automações, configurações e artefatos de IA.
 
+## Engenharia de software baseada em evidências
+
+- https://cms.simula.no/sites/default/files/publications/Dyba.2005.1.pdf
+- https://swehb.nasa.gov/display/SWEHBVB/SWE-029+-+Validation+Planning
+
+Usada para: as regras de decisão e de níveis de evidência do `AGENTS.md`. Dybå, Kitchenham e Jørgensen (2005) descrevem cinco passos: formular a pergunta, buscar evidência, avaliá-la criticamente, decidir com a experiência prática e medir o resultado. O manual da NASA trata a validação como mostrar que o produto atende ao uso pretendido no ambiente de operação. O texto das regras é uma escolha deste template; nenhum desses materiais testou essa redação.
+
 ## GitHub
 
 - https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository
@@ -68,6 +75,8 @@ Os itens abaixo são escolhas de implementação feitas só para colocar em prá
 - exigir licença só no primeiro lançamento ou quando `production_deployed` for true
 - usar `AGENTS.md` para instruir agentes a rodar o verificador
 - português como idioma principal e inglês como opção
+- `verify_commands` e a exigência de executar os testes do projeto para obter `PASS`
+- as regras de decisão e os três níveis de evidência do `AGENTS.md`
 - o perfil de agente `evidence-reviewer`
 
 Esses adaptadores não podem ser citados como se a OpenSSF, o NIST, a DORA ou o GitHub tivessem ditado seus nomes ou formatos exatos.

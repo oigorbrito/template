@@ -24,7 +24,7 @@ The harness recognizes these observable triggers:
 2. **Maintainer count changed** — used to prompt reassessment, not automatic promotion.
 3. **OSPS target level changed** — activates corresponding locally verifiable controls.
 4. **Project available to other people** — a release, or `production_deployed=true` in the state file (set it when the project becomes available online). Only then does a missing or placeholder license become a `GAP`. This is a local choice for projects used only on the owner's machine: OSPS itself expects a license in any active open source project, so add one earlier if the repository is public.
-5. **Project implementation present** — project-specific tests must no longer remain empty.
+5. **Project implementation present** — project tests must exist and be declared in `verify_commands`; the result is `PASS` only when they run and pass.
 
 ## State transition rule
 
@@ -48,7 +48,7 @@ Some requirements cannot be proven from files alone, including MFA, repository r
 
 ## Level 1 coverage
 
-The harness reports every one of the 24 Level 1 requirements of OSPS Baseline v2026.08.28, whichever target level is set. A requirement it cannot check appears as `UNKNOWN_EXTERNAL` and is counted in `NOT_VERIFIED_LOCALLY`. `LOCAL_GAPS=0` therefore means that no local check failed, not that the project meets Level 1.
+The harness reports every one of the 24 Level 1 requirements of OSPS Baseline v2026.08.28, whichever target level is set. A requirement it cannot prove in the current run appears as `UNKNOWN_EXTERNAL` and is counted in `NOT_VERIFIED_LOCALLY`. `LOCAL_GAPS=0` therefore means that no local check failed, not that the project meets Level 1.
 
 Several local checks are heuristics (workflow script injection, privileged triggers, secret-bearing file names, compiled files, license wording). Their `PASS` means that no known problem pattern was found. Levels 2 and 3 are only partly covered.
 

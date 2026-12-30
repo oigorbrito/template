@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -61,6 +63,11 @@ def load_state(path: Path = STATE_FILE) -> dict:
         raise ValueError(_("template mappings are pinned to OSPS Baseline 2026.08.28"))
     if data["consistent_users"] not in {"unknown", "none", "small", "large"}:
         raise ValueError(_("consistent_users must be unknown|none|small|large"))
+    # Optional, so state files written before this field existed stay valid.
+    commands = data.get("verify_commands", [])
+    if not (isinstance(commands, list) and all(
+            isinstance(c, list) and c and all(isinstance(x, str) and x for x in c) for c in commands)):
+        raise ValueError(_('verify_commands must be a list of commands, each one a list of texts, e.g. [["npm", "test"]]'))
     return data
 
 
@@ -144,6 +151,60 @@ def project_test_files(root: Path = ROOT) -> list[Path]:
             seen.add(p)
             result.append(p)
     return result
+
+
+def resolve_program(program: str, root: Path = ROOT) -> str | None:
+    """Full path of a command's program; None when it does not exist.
+
+    Windows does not start `npm` or `./gradlew` by those names, because the real files are
+    npm.cmd and gradlew.bat, so the same declared command needs this lookup to work there.
+    """
+    if program in ("python", "python3", "py"):
+        return sys.executable  # The available name varies by system.
+    if "/" not in program and "\\" not in program:
+        return shutil.which(program)
+    base = root / program
+    if os.name == "nt":
+        for suffix in (".exe", ".bat", ".cmd"):
+            candidate = base.with_name(base.name + suffix)
+            if candidate.is_file():
+                return str(candidate)
+    return str(base) if base.is_file() else None
+
+
+def run_project_tests(commands: list[list[str]], root: Path = ROOT) -> str:
+    """Run the declared commands in order; return the first failure, or "" when all succeed."""
+    for command in commands:
+        shown = " ".join(command)
+        print(f"$ {shown}", flush=True)
+        program = resolve_program(command[0], root)
+        if program is None:
+            return _("Program not found: {}").format(command[0])
+        try:
+            code = subprocess.run([program, *command[1:]], cwd=root, check=False).returncode
+        except OSError as exc:
+            return _("Could not run: {} ({})").format(shown, exc)
+        if code != 0:
+            return _("Command failed with exit code {}: {}").format(code, shown)
+    return ""
+
+
+def project_test_finding(state: dict, root: Path, failure: str | None) -> Finding:
+    """`failure` is the result of run_project_tests, or None when the tests were not run."""
+    control = "DORA-CI-ADAPTER"
+    commands = state.get("verify_commands", [])
+    if commands and failure is None:
+        return Finding(UNKNOWN, control, _("Project tests were not run now; use: python scripts/harness.py --run-tests"))
+    if commands and failure:
+        return Finding(GAP, control, failure)
+    if commands:
+        return Finding(PASS, control, _("Project test commands ran and succeeded: {}").format(
+            "; ".join(" ".join(c) for c in commands)))
+    if not source_files_present(root):
+        return Finding(NA, control, _("No project implementation observed yet."))
+    if project_test_files(root):
+        return Finding(GAP, control, _("Files in the test folders are not run by this harness; declare the test command in verify_commands (see docs/TESTING.md)."))
+    return Finding(GAP, control, _("Implementation exists but no project tests were found; add them and declare the command in verify_commands (see docs/TESTING.md)."))
 
 
 def read_text(path: Path) -> str:
@@ -251,7 +312,7 @@ def secret_finding(root: Path, files: list[Path] | None) -> Finding:
     text = "\n".join("\n".join(workflow_lines(p)) for p in folder.glob("*.y*ml")) if folder.is_dir() else ""
     if not SECRET_SCANNERS.search(text):
         return Finding(GAP, control, _("No secret scanner runs in CI."))
-    return Finding(PASS, control, _("No secret-bearing files found and CI scans for secrets; hosted execution must still be observed."))
+    return Finding(UNKNOWN, control, _("No secret-bearing files found and a workflow mentions a secret scanner; confirm in GitHub Actions that the scan ran and passed."))
 
 
 EXECUTABLE_MAGIC = (b"\x7fELF", b"MZ", b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\0asm")
@@ -323,7 +384,7 @@ def security_contact(root: Path) -> tuple[str, str]:
     return GAP, _("SECURITY.md names no e-mail address or reporting link.")
 
 
-def findings(state: dict, root: Path = ROOT) -> list[Finding]:
+def findings(state: dict, root: Path = ROOT, test_failure: str | None = None) -> list[Finding]:
     f: list[Finding] = []
     level = state["osps_target_level"]
     released, release_evidence = has_release(state, root)
@@ -380,13 +441,8 @@ def findings(state: dict, root: Path = ROOT) -> list[Finding]:
     ]:
         f.append(Finding(UNKNOWN, control, msg))
 
-    # Implementation means a project test suite should no longer be just the template tests.
-    if source_files_present(root):
-        project_tests = project_test_files(root)
-        f.append(Finding(PASS if project_tests else GAP, "DORA-CI-ADAPTER",
-                         _("Project-specific tests found.") if project_tests else _("Implementation exists but only harness tests were found; add project-specific automated tests.")))
-    else:
-        f.append(Finding(NA, "DORA-CI-ADAPTER", _("No project implementation observed yet.")))
+    # Only running the project's own tests proves that they pass.
+    f.append(project_test_finding(state, root, test_failure))
 
     # Release-conditioned documentation.
     f.append(Finding(INFO, "RELEASE-TRIGGER", release_evidence))
@@ -410,7 +466,7 @@ def findings(state: dict, root: Path = ROOT) -> list[Finding]:
     # Level 2/3 local checks.
     if level >= 2:
         workflow = root/".github"/"workflows"/"verify.yml"
-        f.append(Finding(PASS if workflow.exists() else GAP, "OSPS-QA-06.01", _("CI verification workflow exists; hosted execution must still be observed.") if workflow.exists() else _("Level 2 target requires an automated test suite in CI before acceptance.")))
+        f.append(Finding(UNKNOWN if workflow.exists() else GAP, "OSPS-QA-06.01", _("A verification workflow exists; confirm in GitHub Actions that it runs the project tests and passes before a change is accepted.") if workflow.exists() else _("Level 2 target requires an automated test suite in CI before acceptance.")))
         f.append(Finding(contact_status, "OSPS-VM-03.01", contact_msg))
     else:
         f.append(Finding(NA, "OSPS-QA-06.01", _("Local adapter activates this check at OSPS target Level 2+.")))
@@ -443,6 +499,8 @@ def findings(state: dict, root: Path = ROOT) -> list[Finding]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--strict", action="store_true", help=_("return non-zero when applicable local GAPs exist"))
+    ap.add_argument("--run-tests", action="store_true",
+                    help=_("run the project test commands declared in verify_commands; a failure always returns non-zero"))
     args = ap.parse_args(argv)
     # A legacy Windows code page must not abort the report over a character it lacks.
     if hasattr(sys.stdout, "reconfigure"):
@@ -453,7 +511,10 @@ def main(argv=None) -> int:
         print(f"GAP STATE {exc}")
         return 2
 
-    fs = findings(state)
+    # Run first, so the report below reflects this execution.
+    commands = state.get("verify_commands", [])
+    test_failure = run_project_tests(commands) if args.run_tests and commands else None
+    fs = findings(state, test_failure=test_failure)
     print(f"OSPS_BASELINE={state['osps_baseline_version']}")
     print(f"OSPS_TARGET_LEVEL={state['osps_target_level']}")
     print(f"PRODUCT_STAGE={state['product_stage']}", _("(non-normative)"))
@@ -465,13 +526,16 @@ def main(argv=None) -> int:
     reassess = [x for x in fs if x.status == REASSESS]
     print("---")
     print(f"LOCAL_GAPS={len(gaps)}")
-    print(_("NOT_VERIFIED_LOCALLY={} (UNKNOWN_EXTERNAL findings; confirm each one on the platform)").format(sum(x.status == UNKNOWN for x in fs)))
+    print(_("NOT_VERIFIED_LOCALLY={} (UNKNOWN_EXTERNAL findings; confirm each one as its message says)").format(sum(x.status == UNKNOWN for x in fs)))
     print(f"MATURITY_REASSESSMENT_SIGNALS={len(reassess)}")
     if not state["enforce_local_gaps"]:
         print(_("ENFORCEMENT=REPORT_ONLY (set policy/project-state.json enforce_local_gaps=true when bootstrap gates are ready)"))
     else:
         print("ENFORCEMENT=ENABLED")
 
+    # A failed test is a fact, not a pending gap, so report-only mode does not hide it.
+    if test_failure:
+        return 1
     if (args.strict or state["enforce_local_gaps"]) and gaps:
         return 1
     return 0

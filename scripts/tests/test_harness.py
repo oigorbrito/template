@@ -96,9 +96,10 @@ class HarnessTests(unittest.TestCase):
         scan = {".github/workflows/ci.yml": "jobs:\n  s:\n    steps:\n      - run: gitleaks git .\n"}
         key = "-----BEGIN PRIVATE KEY-----\n"
         cases = (
-            ({**scan, ".env.example": "A=1"}, h.PASS),
-            ({**scan, "cert.pem": "-----BEGIN CERTIFICATE-----"}, h.PASS),
-            ({**scan, ".env": "A=1", ".gitignore": ".env\n"}, h.PASS),
+            # The scanner's name in a workflow does not prove that the scan ran.
+            ({**scan, ".env.example": "A=1"}, h.UNKNOWN),
+            ({**scan, "cert.pem": "-----BEGIN CERTIFICATE-----"}, h.UNKNOWN),
+            ({**scan, ".env": "A=1", ".gitignore": ".env\n"}, h.UNKNOWN),
             ({**scan, ".env": "A=1"}, h.GAP),
             ({**scan, "config/.env.production": "A=1"}, h.GAP),
             ({**scan, "deploy/server.pem": key}, h.GAP),
@@ -182,32 +183,91 @@ class HarnessTests(unittest.TestCase):
             self.assertNotIn("main.ts", names)
             self.assertNotIn("test_harness.py", names)
 
-    def test_template_tests_alone_are_not_project_tests(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            tmp = Path(tmpdir)
-            (tmp / "src").mkdir()
-            (tmp / "src" / "main.go").write_text("package main", encoding="utf-8")
-            (tmp / "tests").mkdir()
-            for name in h.HARNESS_TEST_FILES:
-                (tmp / "tests" / name).write_text("# template test", encoding="utf-8")
-            state = self.base_state()
-            finding = next(x for x in h.findings(state, tmp) if x.control == "DORA-CI-ADAPTER")
-            self.assertEqual(finding.status, h.GAP)
-            self.assertEqual(h.project_test_files(tmp), [])
+    def test_project_tests_pass_only_when_they_run_and_succeed(self):
+        def finding(root, commands, failure=None):
+            state = {**self.base_state(), "verify_commands": commands}
+            return next(x for x in h.findings(state, root, failure) if x.control == "DORA-CI-ADAPTER")
 
-    def test_product_test_is_detected_alongside_template_tests(self):
+        ok = [["python", "-c", "pass"]]
         with tempfile.TemporaryDirectory() as tmpdir:
-            tmp = Path(tmpdir)
-            (tmp / "src").mkdir()
-            (tmp / "src" / "main.go").write_text("package main", encoding="utf-8")
-            (tmp / "tests").mkdir()
-            (tmp / "tests" / "test_harness.py").write_text("# template test", encoding="utf-8")
-            product_test = tmp / "tests" / "test_service.py"
-            product_test.write_text("def test_service(): pass", encoding="utf-8")
+            root = Path(tmpdir)
+            self.assertEqual(finding(root, []).status, h.NA)
+            (root / "src").mkdir()
+            (root / "src" / "main.go").write_text("package main", encoding="utf-8")
+            (root / "tests").mkdir()
+            for name in h.HARNESS_TEST_FILES:
+                (root / "tests" / name).write_text("# template test", encoding="utf-8")
+            self.assertEqual(h.project_test_files(root), [])
+            without_tests = finding(root, [])
+            (root / "tests" / "notes.txt").write_text("not a test", encoding="utf-8")
+            undeclared = finding(root, [])
+            self.assertEqual((without_tests.status, undeclared.status), (h.GAP, h.GAP))
+            self.assertNotEqual(without_tests.message, undeclared.message)
+            self.assertEqual(finding(root, ok).status, h.UNKNOWN)
+            self.assertEqual(finding(root, ok, h.run_project_tests(ok, root)).status, h.PASS)
+            failed = [["python", "-c", "raise SystemExit(3)"]]
+            self.assertEqual(finding(root, failed, h.run_project_tests(failed, root)).status, h.GAP)
+
+    def test_project_commands_run_in_order_and_stop_at_the_first_failure(self):
+        def touch(name):
+            return ["python", "-c", f"open({name!r}, 'w').close()"]
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            failure = h.run_project_tests([touch("a"), ["python", "-c", "raise SystemExit(3)"], touch("b")], root)
+            self.assertIn("3", failure)
+            self.assertTrue((root / "a").exists())
+            self.assertFalse((root / "b").exists())
+            self.assertIn("no-such-program", h.run_project_tests([["no-such-program"]], root))
+
+    def test_a_script_of_the_project_runs_by_the_same_name_on_every_system(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            script = root / "check"
+            script.write_bytes(b"#!/bin/sh\nexit $1\n")
+            script.chmod(0o755)
+            (root / "check.bat").write_bytes(b"@exit /b %1\r\n")
+            self.assertEqual(h.run_project_tests([["./check", "0"]], root), "")
+            self.assertIn("7", h.run_project_tests([["./check", "7"]], root))
+
+    def test_a_failing_project_test_fails_the_verification_in_report_only_mode(self):
+        for code in (0, 5):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as tmpdir:
+                scripts = Path(tmpdir) / "scripts"
+                scripts.mkdir()
+                for path in (ROOT / "scripts").glob("*.*"):
+                    if path.is_file():
+                        (scripts / path.name).write_bytes(path.read_bytes())
+                state = {**self.base_state(), "enforce_local_gaps": False,
+                         "verify_commands": [["python", "-c", f"raise SystemExit({code})"]]}
+                (Path(tmpdir) / "policy").mkdir()
+                (Path(tmpdir) / "policy" / "project-state.json").write_text(json.dumps(state), encoding="utf-8")
+
+                def run(*args):
+                    return subprocess.run([sys.executable, str(scripts / "harness.py"), *args], capture_output=True).returncode
+
+                self.assertEqual(run(), 0)
+                self.assertEqual(run("--run-tests"), 1 if code else 0)
+
+    def test_verify_commands_format(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "state.json"
             state = self.base_state()
-            finding = next(x for x in h.findings(state, tmp) if x.control == "DORA-CI-ADAPTER")
-            self.assertEqual(finding.status, h.PASS)
-            self.assertEqual(h.project_test_files(tmp), [product_test])
+            for value in ("npm test", ["npm test"], [[]], [[""]], [["npm", 1]], None):
+                with self.subTest(value=value):
+                    path.write_text(json.dumps({**state, "verify_commands": value}), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        h.load_state(path)
+            state.pop("verify_commands", None)
+            path.write_text(json.dumps(state), encoding="utf-8")
+            h.load_state(path)
+
+    def test_a_workflow_file_does_not_prove_that_ci_runs_tests(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = self.git_project(tmpdir, {"README.md": "x"})
+            self.assertEqual(self.status(root, "OSPS-QA-06.01", osps_target_level=2), h.GAP)
+            self.git_project(tmpdir, {".github/workflows/verify.yml": "name: x\n"})
+            self.assertEqual(self.status(root, "OSPS-QA-06.01", osps_target_level=2), h.UNKNOWN)
 
     def test_agnostic_source_detection(self):
         with tempfile.TemporaryDirectory() as tmpdir:
