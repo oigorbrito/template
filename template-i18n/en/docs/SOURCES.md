@@ -56,6 +56,12 @@ Also used for: private vulnerability reporting and Dependabot configuration.
 
 Used for: secret scanning in CI. Betterleaks, announced by the Gitleaks author as its successor, was compared on 2026-12-30: both found the same number of planted secrets (5), but Betterleaks also reported an example password in this template's history. It accepts Gitleaks configuration files, so switching later is inexpensive.
 
+## Ruff
+
+- https://docs.astral.sh/ruff/rules/
+
+Used for: linting and static security analysis of the template scripts. Bandit was compared on 2026-12-30: it reported no item of medium or high severity in the scripts, and Ruff combines the linter and the equivalent rules in a single tool.
+
 ## Duplicated code
 
 - https://arxiv.org/pdf/1701.05472 (Juergens et al., "Do Code Clones Matter?", ICSE 2009): in five systems, about half of the clone groups were inconsistent, and about 15% of the inconsistent groups contained a confirmed fault.

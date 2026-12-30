@@ -57,7 +57,20 @@ go install github.com/zricethezav/gitleaks/v8@v8.30.1
 gitleaks git --redact --verbose .
 ```
 
-Para um falso positivo confirmado, adicione a impressão digital (fingerprint) informada a um arquivo `.gitleaksignore`. O Dependabot atualiza as GitHub Actions fixadas, mas não as versões do gitleaks e do jscpd, que são atualizadas à mão no workflow e aqui.
+Para um falso positivo confirmado, adicione a impressão digital (fingerprint) informada a um arquivo `.gitleaksignore`. O Dependabot atualiza as GitHub Actions fixadas, mas não as versões do gitleaks, do jscpd e do Ruff, que são atualizadas à mão no workflow e aqui.
+
+## Estilo e segurança do código
+
+O job `lint` roda o Ruff nos scripts do template a cada mudança e precisa passar antes de um merge. Ele procura erros prováveis, desvios de estilo e padrões inseguros conhecidos (regras `S`, equivalentes às do Bandit). É uma análise por padrões: não segue o caminho dos dados entre funções, então a ausência de avisos não prova que o código é seguro.
+
+O job só roda no repositório do template, e `scripts/ruff.toml` só vale para a pasta `scripts/`, então nada disso afeta um projeto criado a partir dele, em qualquer linguagem. Para rodar localmente:
+
+```bash
+python -m pip install ruff==0.17.8
+python -m ruff check scripts
+```
+
+No seu projeto, declare o linter da sua linguagem em `verify_commands`. Para a análise de segurança em um repositório público, ative *CodeQL analysis* em *Settings > Advanced Security*: a configuração padrão detecta as linguagens que ela suporta.
 
 ## Código duplicado
 

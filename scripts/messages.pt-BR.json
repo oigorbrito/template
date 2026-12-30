@@ -119,5 +119,6 @@
   "[OK] Pre-push hook installed at {}": "[OK] Hook de pre-push instalado em {}",
   "Executing repository evidence harness before push...": "Executando o verificador antes do push...",
   "Python not found; cannot run the repository harness.": "Instale o Python: sem ele o verificador falha.",
-  "Harness verification failed! Resolve gaps before pushing.": "O verificador falhou! Corrija os itens GAP antes do push."
+  "Harness verification failed! Resolve gaps before pushing.": "O verificador falhou! Corrija os itens GAP antes do push.",
+  "Install the Git hook that runs the harness before each push.": "Instala o hook do Git que roda o verificador antes de cada push."
 }

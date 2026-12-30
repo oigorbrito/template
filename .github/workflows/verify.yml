@@ -65,6 +65,21 @@ jobs:
       - name: Scan the full history for secrets
         run: '"$(go env GOPATH)/bin/gitleaks" git --redact --verbose --no-banner .'
 
+  # Checks the template's own scripts. Skipped in projects created from the template.
+  lint:
+    if: github.repository == 'oigorbrito/template'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+      # Dependabot does not update this version; see docs/TESTING.md.
+      - name: Check style, likely bugs, and insecure patterns
+        run: |
+          python -m pip install --only-binary :all: ruff==0.17.8
+          python -m ruff check --output-format github scripts
+
   # Report only: duplication is a hint, not a defect, so it never blocks a merge.
   # Covers many languages; files in a language jscpd does not know are skipped.
   duplication:
@@ -77,11 +92,13 @@ jobs:
           npx --yes --ignore-scripts jscpd@5.4.4 . --ignore "**/*.md" --reporters console-full,markdown --output "$RUNNER_TEMP/jscpd"
           cat "$RUNNER_TEMP"/jscpd/*.md >> "$GITHUB_STEP_SUMMARY"
 
-  # Single check required by branch protection; fails unless all tests and the secret scan passed.
+  # Single check required by branch protection; fails unless all tests, the secret scan, and the lint (where it applies) passed.
   verify:
-    needs: [tests, project-tests, secrets]
+    needs: [tests, project-tests, secrets, lint]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Require all tests and the secret scan to pass
         run: test "${{ needs.tests.result }} ${{ needs.project-tests.result }} ${{ needs.secrets.result }}" = "success success success"
+      - name: Require the lint to pass or not apply
+        run: test "${{ needs.lint.result }}" = "success" || test "${{ needs.lint.result }}" = "skipped"

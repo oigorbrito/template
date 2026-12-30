@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -25,6 +26,7 @@ TEMPLATE_REPOSITORY = "oigorbrito/template"
 NESTED_RUN = "TEMPLATE_BOOTSTRAP_NESTED_RUN"
 TEMPLATE_TITLE = b.TEMPLATE_TITLES["pt-BR"]
 TEMPLATE_README = (f"{TEMPLATE_TITLE}\n\n{b.TEMPLATE_LANGUAGE_LINK}"
+                   f"<!-- template-only -->\nSobre o template\n<!-- /template-only -->\n\n"
                    f"## Propósito do projeto\n\n{b.TEMPLATE_PURPOSES['pt-BR']}\n")
 TEMPLATE_LICENSE = b.license_text("MIT", b.TEMPLATE_LICENSE_HOLDER, b.TEMPLATE_LICENSE_YEAR)
 
@@ -81,6 +83,8 @@ class BootstrapTests(unittest.TestCase):
                 self.assertNotIn("template-i18n", readme)
                 self.assertEqual(state["notes"], "sample-service: Temporary bootstrap test.")
                 self.assertTrue(readme.startswith("# sample-service\n"))
+                self.assertNotIn("template-only", readme)
+                self.assertNotIn(TEMPLATE_REPOSITORY, readme)
 
                 # The project's own code and tests, in any language, must not affect the template suite.
                 (project / "src").mkdir(exist_ok=True)
@@ -105,6 +109,18 @@ class BootstrapTests(unittest.TestCase):
                     self.assertIn(f"  {expected}\n", output)
                 else:
                     self.assertNotIn("[ACTION REQUIRED]", output)
+
+    def test_hook_installer_fails_outside_a_git_repository(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            project, env = self.new_project(tmpdir)
+            command = [sys.executable, str(project / "scripts" / "install-hooks.py")]
+            hook = project / ".git" / "hooks" / "pre-push"
+            self.assertEqual(subprocess.run([*command, "--help"], env=env, capture_output=True).returncode, 0)
+            self.assertFalse(hook.exists())
+            self.assertEqual(subprocess.run(command, env=env, capture_output=True).returncode, 0)
+            self.assertTrue(hook.exists())
+            (project / ".git").rename(project / "not-git")
+            self.assertEqual(subprocess.run(command, env=env, capture_output=True).returncode, 1)
 
     def test_apache_license_is_written_in_full(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -242,6 +258,22 @@ class TemplateContentTests(unittest.TestCase):
         english = (ROOT / "template-i18n" / "en" / "README.md").read_text(encoding="utf-8")
         self.assertTrue(english.startswith(b.TEMPLATE_TITLES["en"] + "\n"))
         self.assertIn(b.TEMPLATE_PURPOSES["en"], english)
+        for text in (readme, english):
+            self.assertRegex(text, b.TEMPLATE_ONLY)
+
+    def test_script_reference_documents_every_option(self):
+        for rel in ("docs/SCRIPTS.md", "template-i18n/en/docs/SCRIPTS.md"):
+            sections = dict(part.split("\n", 1) for part in (ROOT / rel).read_text(encoding="utf-8").split("\n## ")[1:])
+            scripts = {p.name for p in (ROOT / "scripts").glob("*.py")}
+            self.assertEqual(set(sections), scripts, rel)
+            for name in sorted(scripts):
+                with self.subTest(document=rel, script=name):
+                    shown = subprocess.run([sys.executable, str(ROOT / "scripts" / name), "--help"], check=True,
+                                           capture_output=True, text=True, encoding="utf-8",
+                                           env={**os.environ, "PYTHONIOENCODING": "utf-8"}).stdout
+                    options = set(re.findall(r"^  (?:-\w, )?(--[\w-]+)", shown, re.M)) - {"--help"}
+                    documented = set(re.findall(r"^- `(--[\w-]+)`", sections[name], re.M))
+                    self.assertEqual(documented, options)
 
     def test_license_is_recognized_as_the_template_license(self):
         self.assertTrue(b.is_template_license((ROOT / "LICENSE").read_text(encoding="utf-8")))

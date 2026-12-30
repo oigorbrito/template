@@ -23,7 +23,7 @@ from language import DEFAULT_LANGUAGE, LANGUAGES, _  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 STATE_FILE = ROOT / "policy" / "project-state.json"
 
-PASS = "PASS"
+PASS = "PASS"  # noqa: S105 - a result label, not a password
 GAP = "GAP"
 UNKNOWN = "UNKNOWN_EXTERNAL"
 NA = "NOT_APPLICABLE"

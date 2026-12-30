@@ -1,0 +1,63 @@
+# Script reference
+
+Run the commands from the repository root. They need only Python 3.11 or newer and Git, and none of them accesses the internet, unless your project's test commands do. A mistyped option ends with code 2.
+
+## harness.py
+
+Checks the repository and prints a report. It changes no file.
+
+```bash
+python scripts/harness.py
+```
+
+- `--run-tests`: first runs the commands in `verify_commands`; a failure always ends with code 1.
+- `--strict`: ends with code 1 when there is any `GAP`. The same happens if `enforce_local_gaps` is `true`.
+
+Input: `policy/project-state.json`, described in `policy/project-state.schema.json`, and the repository files.
+
+Output: one line per result, with the label, the requirement code, and the explanation. Then come the totals `LOCAL_GAPS`, `NOT_VERIFIED_LOCALLY`, and `MATURITY_REASSESSMENT_SIGNALS`. The meaning of the labels is in `AGENTS.md`.
+
+Exit codes:
+
+- `0`: the report was produced. There may be a `GAP`, because the default is only to report.
+- `1`: a project test failed, or there is a `GAP` in the mode that enforces them.
+- `2`: `policy/project-state.json` is missing or invalid.
+
+## bootstrap.py
+
+Sets up a newly created project: language, name, description, and license. Then it runs `harness.py`. It asks for whatever the options do not provide.
+
+```bash
+python scripts/bootstrap.py
+```
+
+- `--name`: project name.
+- `--description`: short description.
+- `--author`: name used in the MIT license; the default is Git's `user.name`.
+- `--spdx`: license, such as `MIT` (default) or `Apache-2.0`. See `LICENSE-SELECT.md`.
+- `--lang`: `pt-BR` (default) or `en`.
+
+It changes `README.md`, `LICENSE`, `policy/project-state.json`, and the translated documents, and deletes `template-i18n/`. A license or document that you already changed is not overwritten.
+
+Exit code: `1` if the project name is missing; otherwise, the `harness.py` code.
+
+## install-hooks.py
+
+Installs in `.git/hooks/pre-push` a hook that runs `harness.py` before each push. It replaces an existing `pre-push` hook and has no options.
+
+```bash
+python scripts/install-hooks.py
+```
+
+Exit codes: `0` if installed; `1` if the folder is not a Git repository. To uninstall it, delete `.git/hooks/pre-push`.
+
+## language.py
+
+Only maintains the translations of the template itself. In a project that is already set up, there is nothing to check.
+
+```bash
+python scripts/language.py --check
+```
+
+- `--check`: lists the documents changed since the last confirmation and ends with code 1 if there is any.
+- `--record`: confirms that both languages say the same and updates `template-i18n/manifest.json`.
