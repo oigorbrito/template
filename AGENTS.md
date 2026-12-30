@@ -38,6 +38,6 @@ Antes de modificar código ou documentação:
 
 - `src/` — implementação do projeto; `tests/` — testes do projeto (em qualquer linguagem), executados pelos comandos declarados em `verify_commands` no arquivo `policy/project-state.json`
 - `scripts/` — `harness.py`, `bootstrap.py`, `install-hooks.py`, `language.py` (as mensagens dos scripts são traduzidas em `messages.pt-BR.json`); `scripts/tests/` — testes do próprio template
-- `policy/` — `project-state.json`; `docs/` — `MATURITY.md`, `ARCHITECTURE.md`, `TESTING.md`
+- `policy/` — `project-state.json`; `docs/` — `MATURITY.md`, `ARCHITECTURE.md`, `TESTING.md`, `SCRIPTS.md` (opções e códigos de saída dos scripts)
 - `.agents/skills/` — skills para agentes neste repositório
 - Verificação canônica: `make verify` (ou `python scripts/harness.py --run-tests` e `python -m unittest discover -s scripts/tests -v`)

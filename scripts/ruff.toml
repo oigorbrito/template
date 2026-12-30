@@ -1,0 +1,12 @@
+# Applies only to scripts/, so it does not affect the project's own code.
+target-version = "py311"
+line-length = 120
+
+[lint]
+# Pyflakes, pycodestyle, likely bugs (B), and security (S, the Bandit rules).
+select = ["E", "F", "W", "B", "S"]
+ignore = [
+    "E501", # Long lines are messages, which must stay literal to be translated.
+    "S603", # Flags every subprocess call. These scripts never use a shell (S602 and S604 stay on).
+    "S607", # The scripts must find git and Python wherever each system installed them.
+]

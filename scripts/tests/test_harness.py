@@ -1,4 +1,3 @@
-import copy
 import json
 import subprocess
 import tempfile
@@ -243,7 +242,7 @@ class HarnessTests(unittest.TestCase):
                 (Path(tmpdir) / "policy").mkdir()
                 (Path(tmpdir) / "policy" / "project-state.json").write_text(json.dumps(state), encoding="utf-8")
 
-                def run(*args):
+                def run(*args, scripts=scripts):
                     return subprocess.run([sys.executable, str(scripts / "harness.py"), *args], capture_output=True).returncode
 
                 self.assertEqual(run(), 0)

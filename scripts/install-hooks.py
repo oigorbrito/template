@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Installs repository git hooks directly into .git/hooks."""
+import argparse
 import os
 import stat
 import sys
@@ -52,10 +53,11 @@ fi
 
     # Make executable on unix
     current_stat = os.stat(pre_push_script)
-    os.chmod(pre_push_script, current_stat.st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    os.chmod(pre_push_script, current_stat.st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)  # noqa: S103 - Git runs the hook
     print(_("[OK] Pre-push hook installed at {}").format(pre_push_script))
     return True
 
 
 if __name__ == "__main__":
-    install_pre_push()
+    argparse.ArgumentParser(description=_("Install the Git hook that runs the harness before each push.")).parse_args()
+    sys.exit(0 if install_pre_push() else 1)

@@ -37,6 +37,8 @@ TEMPLATE_PURPOSES = {
 }
 # Points to a folder that bootstrap removes.
 TEMPLATE_LANGUAGE_LINK = "*[Read this in English](template-i18n/en/README.md)*\n\n"
+# README section about the template itself, which would be wrong in a new project.
+TEMPLATE_ONLY = re.compile(r"<!-- template-only -->\n.*?<!-- /template-only -->\n\n", re.S)
 TEMPLATE_LICENSE_HOLDER = "engfinecode"
 TEMPLATE_LICENSE_YEAR = 2026
 APACHE_FILE = ROOT / "scripts" / "licenses" / "Apache-2.0.txt"
@@ -121,6 +123,7 @@ def update_readme(name: str, description: str) -> None:
         return
     content = README_FILE.read_text(encoding="utf-8")
     content = content.replace(TEMPLATE_LANGUAGE_LINK, "")
+    content = TEMPLATE_ONLY.sub("", content)
     for purpose in TEMPLATE_PURPOSES.values():
         content = content.replace(purpose, description)
     for title in TEMPLATE_TITLES.values():

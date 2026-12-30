@@ -11,6 +11,18 @@ Its goal is to start any new repository (regardless of language or stack) with:
 - fail-closed reporting (`PASS`, `GAP`, `UNKNOWN_EXTERNAL`, `NOT_APPLICABLE`);
 - a clear path to stronger controls as externally defined requirements become applicable.
 
+<!-- template-only -->
+## Getting it, giving feedback, and contributing
+
+1. Open https://github.com/oigorbrito/template, click *Use this template*, and then *Create a new repository*.
+2. Clone the new repository and follow the first-use checklist below. You need Git and Python 3.11 or newer.
+3. Check the result with `python scripts/harness.py`.
+
+The options, exit codes, and files used by each script are in `docs/SCRIPTS.md`.
+
+To report a defect or suggest an improvement to the template, open an issue at https://github.com/oigorbrito/template/issues. To propose a change, follow `CONTRIBUTING.md`.
+<!-- /template-only -->
+
 ## Canonical verification
 
 ```bash

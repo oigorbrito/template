@@ -56,6 +56,12 @@ Usado também para: relato privado de vulnerabilidades e configuração do Depen
 
 Usado para: busca de segredos no CI. O Betterleaks, anunciado pelo autor do Gitleaks como sucessor, foi comparado em 2026-12-30: os dois encontraram o mesmo número de segredos plantados (5), mas o Betterleaks também apontou uma senha de exemplo no histórico deste template. Ele aceita arquivos de configuração do Gitleaks, então trocar depois custa pouco.
 
+## Ruff
+
+- https://docs.astral.sh/ruff/rules/
+
+Usado para: linter e análise estática de segurança dos scripts do template. O Bandit foi comparado em 2026-12-30: ele não apontou nenhum item de severidade média ou alta nos scripts, e o Ruff reúne o linter e as regras equivalentes em uma só ferramenta.
+
 ## Código duplicado
 
 - https://arxiv.org/pdf/1701.05472 (Juergens et al., "Do Code Clones Matter?", ICSE 2009): em cinco sistemas, cerca de metade dos grupos de clones era inconsistente, e cerca de 15% dos grupos inconsistentes continham uma falha confirmada.
