@@ -25,7 +25,7 @@ Códigos de saída:
 
 ## bootstrap.py
 
-Configura um projeto recém-criado: idioma, nome, descrição e licença. Depois roda o `harness.py`, mostra um resumo do resultado e lista os próximos passos. Pergunta o que não for informado nas opções.
+Configura um projeto recém-criado: idioma, nome, descrição e licença. Depois roda o `harness.py`, mostra um resumo do resultado e lista os próximos passos, com a configuração de nome e e-mail do Git se ela faltar. Pergunta o que não for informado nas opções.
 
 ```bash
 python scripts/bootstrap.py
@@ -33,7 +33,7 @@ python scripts/bootstrap.py
 
 - `--name`: nome do projeto; a pergunta sugere o nome do repositório no GitHub ou, sem ele, o da pasta.
 - `--description`: descrição curta. Se ficar vazia, o `README.md` mantém o aviso `STATUS: UNDEFINED`.
-- `--author`: nome usado na licença MIT; o padrão é o `user.name` do Git.
+- `--author`: nome usado na licença MIT; o padrão é o `user.name` do Git ou, sem ele, o dono do repositório no GitHub.
 - `--spdx`: licença, como `MIT` (padrão) ou `Apache-2.0`. Veja `LICENSE-SELECT.md`.
 - `--lang`: `pt-BR` (padrão) ou `en`.
 
