@@ -1,5 +1,9 @@
 # Weekly pull request that updates the pinned GitHub Actions. Nothing is merged automatically.
-# Add your stack's package-ecosystem (e.g. npm, pip, gomod, cargo, nuget) when needed.
+# To also update your project's dependencies, uncomment the last block and set the package-ecosystem
+# (npm, pip, gomod, cargo, nuget, maven, ...) and the folder of the dependency file. All values:
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+# Fixes for known vulnerabilities do not need this file: enable "Dependabot security updates"
+# in Settings > Advanced Security of each repository.
 
 version: 2
 updates:
@@ -10,3 +14,10 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+#  - package-ecosystem: "npm"
+#    directory: "/"
+#    schedule:
+#      interval: "weekly"
+#    groups:
+#      npm:
+#        patterns: ["*"]

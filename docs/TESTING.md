@@ -46,6 +46,8 @@ Remove-Item Env:GITHUB_REPOSITORY
 
 O CI roda os testes do template no Linux e no Windows (Windows PowerShell 5.1). O macOS não é testado.
 
+O CI roda em cada pull request e em cada push para a branch principal (`main` ou `master`). Uma branch sem pull request não é testada no GitHub: rode a verificação local ou abra um pull request em rascunho. Se a branch principal tiver outro nome, adicione-o em `.github/workflows/verify.yml`.
+
 ## Busca de segredos
 
 O job `secrets` em `.github/workflows/verify.yml` examina todo o histórico do Git com o gitleaks e precisa passar antes de um merge. Ele roda depois do push, então detecta um segredo, mas não impede que ele chegue ao GitHub; a *Push protection*, nas configurações do repositório, faz isso para os tipos de segredo que o GitHub reconhece. Revogue qualquer segredo que tenha sido enviado: apagá-lo dos arquivos não basta.

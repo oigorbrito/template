@@ -46,6 +46,8 @@ Remove-Item Env:GITHUB_REPOSITORY
 
 CI runs the template tests on Linux and on Windows (Windows PowerShell 5.1). macOS is not tested.
 
+CI runs on every pull request and on every push to the main branch (`main` or `master`). A branch without a pull request is not tested on GitHub: run the local verification or open a draft pull request. If the main branch has another name, add it to `.github/workflows/verify.yml`.
+
 ## Secret scanning
 
 The `secrets` job in `.github/workflows/verify.yml` scans the whole Git history with gitleaks and must pass before a merge. It runs after the push, so it detects a secret but does not stop it from reaching GitHub; *Push protection* in the repository settings does that for the secret types GitHub recognizes. Revoke any secret that was pushed: deleting it from the files is not enough.

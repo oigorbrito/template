@@ -1,7 +1,9 @@
 name: repository-harness
 
 on:
+  # A branch with an open pull request would otherwise run everything twice.
   push:
+    branches: [main, master] # Add the default branch here if it has another name.
   pull_request:
 
 permissions:
